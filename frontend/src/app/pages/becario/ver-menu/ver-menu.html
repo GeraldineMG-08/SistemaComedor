@@ -1,0 +1,240 @@
+<div class="menu-container">
+
+  <!-- 1. BARRA DE NAVEGACIÓN DE FECHAS (TOOLBAR) -->
+  <div class="date-navigator">
+    <button (click)="navegar(-1)" class="btn-nav" title="Anterior">
+      <i class="fa-solid fa-chevron-left"></i>
+      <span>Anterior</span>
+    </button>
+
+    <div class="date-info">
+      <h2 class="date-title">{{ tituloEncabezado }}</h2>
+      <button (click)="irHoy()" class="btn-today">
+        <i class="fa-regular fa-calendar-days"></i>
+        <span>Menú de Hoy</span>
+      </button>
+    </div>
+
+    <button (click)="navegar(1)" class="btn-nav" title="Siguiente">
+      <span>Siguiente</span>
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>
+  </div>
+
+  <!-- 2. SELECTOR DE VISTAS (TABS DE DÍA / SEMANA / MES) -->
+  <div class="view-switcher">
+    <button 
+      [class.active]="vistaActual() === 'dia'" 
+      (click)="cambiarVista('dia')" 
+      class="btn-switch">
+      <i class="fa-solid fa-calendar-day"></i> Día
+    </button>
+    <button 
+      [class.active]="vistaActual() === 'semana'" 
+      (click)="cambiarVista('semana')" 
+      class="btn-switch">
+      <i class="fa-solid fa-calendar-week"></i> Semana
+    </button>
+    <button 
+      [class.active]="vistaActual() === 'mes'" 
+      (click)="cambiarVista('mes')" 
+      class="btn-switch">
+      <i class="fa-solid fa-calendar-days"></i> Mes
+    </button>
+  </div>
+
+  <!-- 3. CONTENIDO PRINCIPAL -->
+
+  <!-- ESTADO DE CARGA (SPINNER) -->
+  @if (cargando()) {
+    <div class="loading-state">
+      <i class="fa-solid fa-circle-notch fa-spin spinner-icon"></i>
+      <p>Cargando información del menú...</p>
+    </div>
+  }
+
+  <!-- MENSAJE DE ERROR DE CONEXIÓN -->
+  @if (!cargando() && errorMsg()) {
+    <div class="error-banner animate-fade-in">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <p>{{ errorMsg() }}</p>
+    </div>
+  }
+
+  <!-- ======================================================= -->
+  <!-- VISTA 1: VISTA DIARIA -->
+  <!-- ======================================================= -->
+  @if (vistaActual() === 'dia') {
+
+    <!-- RESUMEN NUTRICIONAL Y ESTADÍSTICAS (SÓLO SI HAY MENÚ) -->
+    @if (!cargando() && menu()) {
+      <div class="nutrition-summary animate-fade-in">
+        <div class="stat-pill">
+          <i class="fa-solid fa-fire-flame-curved icon-kcal"></i>
+          <span><strong>{{ menu()?.nutricion?.total_kcal }}</strong> kcal totales</span>
+        </div>
+        <div class="stat-pill">
+          <i class="fa-solid fa-utensils icon-servicios"></i>
+          <span><strong>{{ menu()?.nutricion?.serviciosDisponibles }}</strong> servicios disponibles</span>
+        </div>
+      </div>
+    }
+
+    <!-- SIN MENÚ PUBLICADO -->
+    @if (!cargando() && !menu() && !errorMsg()) {
+      <div class="empty-menu-container animate-fade-in">
+        <div class="empty-icon-wrapper">
+          <i class="fa-solid fa-utensils"></i>
+        </div>
+        <h3>No hay menú publicado</h3>
+        <p>El menú del comedor universitario para esta fecha aún no se encuentra disponible.</p>
+      </div>
+    }
+
+    <!-- GRILLA DE TARJETAS DE SERVICIO DIARIO -->
+    @if (!cargando() && menu()) {
+      <div class="menu-grid animate-slide-up">
+
+        <!-- TARJETA DESAYUNO -->
+        <div class="menu-card card-desayuno" [class.inactive]="!menu()?.serviciosActivos?.desayuno">
+          <div class="card-header">
+            <div class="header-title">
+              <i class="fa-solid fa-sun header-icon"></i>
+              <h3>Desayuno</h3>
+            </div>
+            @if (menu()?.serviciosActivos?.desayuno) {
+              <span class="kcal-badge">
+                <i class="fa-solid fa-bolt"></i> {{ menu()?.desayuno?.kcal }} kcal
+              </span>
+            }
+          </div>
+          
+          <div class="card-body">
+            @if (menu()?.serviciosActivos?.desayuno && menu()?.desayuno?.items?.length) {
+              @for (plato of menu()?.desayuno?.items; track plato.id_componente) {
+                <div class="menu-item">
+                  <span class="item-type">{{ plato.tipo }}</span>
+                  <p class="item-name">{{ plato.plato }}</p>
+                  @if (plato.kcal > 0) {
+                    <span class="item-kcal">{{ plato.kcal }} kcal</span>
+                  }
+                </div>
+              }
+            } @else {
+              <div class="no-service-state">
+                <i class="fa-solid fa-ban"></i>
+                <p>Servicio no disponible</p>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- TARJETA ALMUERZO -->
+        <div class="menu-card card-almuerzo" [class.inactive]="!menu()?.serviciosActivos?.almuerzo">
+          <div class="card-header">
+            <div class="header-title">
+              <i class="fa-solid fa-utensils header-icon"></i>
+              <h3>Almuerzo</h3>
+            </div>
+            @if (menu()?.serviciosActivos?.almuerzo) {
+              <span class="kcal-badge">
+                <i class="fa-solid fa-bolt"></i> {{ menu()?.almuerzo?.kcal }} kcal
+              </span>
+            }
+          </div>
+          
+          <div class="card-body">
+            @if (menu()?.serviciosActivos?.almuerzo && menu()?.almuerzo?.items?.length) {
+              @for (plato of menu()?.almuerzo?.items; track plato.id_componente) {
+                <div class="menu-item">
+                  <span class="item-type">{{ plato.tipo }}</span>
+                  <p class="item-name">{{ plato.plato }}</p>
+                  @if (plato.kcal > 0) {
+                    <span class="item-kcal">{{ plato.kcal }} kcal</span>
+                  }
+                </div>
+              }
+            } @else {
+              <div class="no-service-state">
+                <i class="fa-solid fa-ban"></i>
+                <p>Servicio no disponible</p>
+              </div>
+            }
+          </div>
+        </div>
+
+      </div>
+    }
+  }
+
+<!-- ======================================================= -->
+  <!-- VISTA 2: VISTA SEMANAL (7 DÍAS RESUMIDOS) -->
+  <!-- ======================================================= -->
+  @if (vistaActual() === 'semana' && !cargando()) {
+    <div class="weekly-grid animate-slide-up">
+      @for (dia of menuSemana(); track dia.fecha) {
+        <div class="weekly-card" (click)="seleccionarDiaEspecifico(dia.fecha)">
+          <div class="weekly-card-header">
+            <!-- Se añade 'UTC' para prevenir que reste 1 día por diferencia horaria -->
+            <span class="weekly-date">{{ dia.fecha | date:'EEE dd/MM':'UTC':'es-ES' }}</span>
+            <span class="weekly-kcal">
+              <i class="fa-solid fa-bolt"></i> {{ dia.nutricion?.total_kcal || 0 }} kcal
+            </span>
+          </div>
+          <div class="weekly-card-body">
+            <div class="service-preview">
+              <strong><i class="fa-solid fa-sun text-amber"></i> Desayuno:</strong>
+              <p>{{ dia.desayuno?.items?.[0]?.plato || 'No disponible' }}</p>
+            </div>
+            <div class="service-preview">
+              <strong><i class="fa-solid fa-utensils text-emerald"></i> Almuerzo:</strong>
+              <p>{{ dia.almuerzo?.items?.[0]?.plato || 'No disponible' }}</p>
+            </div>
+            <!-- CENA OCULTA EN VISTA SEMANAL -->
+            @if (mostrarCena()) {
+                <div class="service-preview">
+                <strong><i class="fa-solid fa-moon text-indigo"></i> Cena:</strong>
+                <p>{{ dia.cena?.items?.[0]?.plato || 'No disponible' }}</p>
+                </div>
+            }
+          </div>
+          <div class="weekly-card-footer">
+            <span>Ver menú completo <i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ======================================================= -->
+  <!-- VISTA 3: CALENDARIO MENSUAL -->
+  <!-- ======================================================= -->
+  @if (vistaActual() === 'mes' && !cargando()) {
+    <div class="calendar-container animate-fade-in">
+      <div class="calendar-header-days">
+        <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+      </div>
+      <div class="calendar-grid">
+        @for (dia of matrizCalendario(); track dia.fechaIso) {
+          <div 
+            class="calendar-day-cell"
+            [class.other-month]="!dia.esMesActual"
+            [class.is-today]="dia.esHoy"
+            [class.has-menu]="dia.tieneMenu"
+            (click)="dia.esMesActual && seleccionarDiaEspecifico(dia.fechaIso)">
+            
+            <span class="day-number">{{ dia.numeroDia }}</span>
+
+            @if (dia.tieneMenu) {
+              <div class="menu-indicator">
+                <span class="dot"></span>
+                <span class="serv-count">{{ dia.servicios }} serv.</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+</div>

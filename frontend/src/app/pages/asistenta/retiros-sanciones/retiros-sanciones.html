@@ -1,0 +1,1552 @@
+<section class="withdrawals-page">
+
+  <!-- ======================================================
+       ENCABEZADO
+  ======================================================= -->
+
+  <header class="page-header">
+
+    <div class="page-heading">
+
+      <h1>
+        Retiros y sanciones
+      </h1>
+
+      <p>
+        Revisa los casos generados por faltas y consulta las decisiones registradas por servicio.
+      </p>
+    </div>
+
+    <div class="section-status">
+
+      <span
+        class="section-status-dot"
+        [class.risk]="
+          pestanaActiva === 'casos' &&
+          resumenCasos.pendientesRevision > 0
+        "
+      ></span>
+
+      <div>
+        <span>
+          {{
+            pestanaActiva === 'casos'
+              ? 'Casos pendientes'
+              : 'Historial registrado'
+          }}
+        </span>
+
+        <strong>
+          {{
+            pestanaActiva === 'casos'
+              ? (
+                  resumenCasos.pendientesRevision +
+                  (
+                    resumenCasos.pendientesRevision === 1
+                      ? ' por revisar'
+                      : ' por revisar'
+                  )
+                )
+              : (
+                  resumenHistorial.total +
+                  (
+                    resumenHistorial.total === 1
+                      ? ' sanción'
+                      : ' sanciones'
+                  )
+                )
+          }}
+        </strong>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================
+       INDICADORES
+  ======================================================= -->
+
+  <section
+    class="stats-grid"
+    aria-label="Resumen de retiros y sanciones"
+  >
+
+    @if (pestanaActiva === 'casos') {
+
+      <article class="stat-card">
+        <span class="stat-icon">
+          <i class="fa-solid fa-bell"></i>
+        </span>
+
+        <div class="stat-content">
+          <span class="stat-label">
+            Casos detectados
+          </span>
+
+          <strong class="stat-value">
+            {{ resumenCasos.casosDetectados }}
+          </strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon">
+          <i class="fa-solid fa-hourglass-half"></i>
+        </span>
+
+        <div class="stat-content">
+          <span class="stat-label">
+            Pendientes de revisión
+          </span>
+
+          <strong class="stat-value">
+            {{ resumenCasos.pendientesRevision }}
+          </strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon">
+          <i class="fa-solid fa-file-circle-question"></i>
+        </span>
+
+        <div class="stat-content">
+          <span class="stat-label">
+            Con justificación pendiente
+          </span>
+
+          <strong class="stat-value">
+            {{ resumenCasos.bloqueadosJustificacion }}
+          </strong>
+        </div>
+      </article>
+
+      <article class="stat-card stat-card-danger">
+        <span class="stat-icon">
+          <i class="fa-solid fa-user-minus"></i>
+        </span>
+
+        <div class="stat-content">
+          <span class="stat-label">
+            Retiros parciales
+          </span>
+
+          <strong class="stat-value">
+            {{ resumenCasos.retirosParciales }}
+          </strong>
+        </div>
+      </article>
+
+    } @else {
+
+      <article class="stat-card">
+        <span class="stat-icon">
+          <i class="fa-solid fa-list-check"></i>
+        </span>
+
+        <div class="stat-content">
+          <span class="stat-label">
+            Sanciones registradas
+          </span>
+
+          <strong class="stat-value">
+            {{ resumenHistorial.total }}
+          </strong>
+        </div>
+      </article>
+
+      <article class="stat-card stat-card-danger">
+        <span class="stat-icon">
+          <i class="fa-solid fa-user-minus"></i>
+        </span>
+
+        <div class="stat-content">
+          <span class="stat-label">
+            Retiros de servicio
+          </span>
+
+          <strong class="stat-value">
+            {{ resumenHistorial.retirosServicio }}
+          </strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon">
+          <i class="fa-solid fa-gears"></i>
+        </span>
+
+        <div class="stat-content">
+          <span class="stat-label">
+            Casos calculados
+          </span>
+
+          <strong class="stat-value">
+            {{ resumenHistorial.calculados }}
+          </strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon">
+          <i class="fa-solid fa-box-archive"></i>
+        </span>
+
+        <div class="stat-content">
+          <span class="stat-label">
+            Históricos importados
+          </span>
+
+          <strong class="stat-value">
+            {{ resumenHistorial.historicosImportados }}
+          </strong>
+        </div>
+      </article>
+    }
+  </section>
+
+  <!-- ======================================================
+       PESTAÑAS Y FILTROS
+  ======================================================= -->
+
+  <section class="management-card">
+
+    <div class="view-toolbar">
+
+      <div
+        class="tabs-control"
+        role="tablist"
+        aria-label="Secciones de retiros y sanciones"
+      >
+        <button
+          type="button"
+          role="tab"
+          class="tab-button"
+          [class.active]="pestanaActiva === 'casos'"
+          [attr.aria-selected]="pestanaActiva === 'casos'"
+          (click)="cambiarPestana('casos')"
+        >
+          <i class="fa-solid fa-clipboard-check"></i>
+
+          <span>
+            Casos por revisar
+          </span>
+
+          <span class="tab-count">
+            {{ resumenCasos.pendientesRevision }}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          class="tab-button"
+          [class.active]="pestanaActiva === 'historial'"
+          [attr.aria-selected]="pestanaActiva === 'historial'"
+          (click)="cambiarPestana('historial')"
+        >
+          <i class="fa-solid fa-clock-rotate-left"></i>
+
+          <span>
+            Historial de sanciones
+          </span>
+
+          <span class="tab-count">
+            {{ resumenHistorial.total }}
+          </span>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="refresh-button"
+        [disabled]="
+          cargandoInicial ||
+          cargandoTabla ||
+          sincronizandoSilenciosamente ||
+          sincronizandoCasos
+        "
+        (click)="actualizarListado()"
+      >
+        <i
+          class="fa-solid fa-rotate"
+          [class.fa-spin]="sincronizandoSilenciosamente || sincronizandoCasos"
+        ></i>
+
+        Actualizar
+      </button>
+    </div>
+
+    <div class="filters-grid">
+
+      <div class="filter-field filter-search">
+        <label for="withdrawal-search">
+          Buscar becario
+        </label>
+
+        <div class="input-control search-control">
+          <i class="fa-solid fa-magnifying-glass"></i>
+
+          <input
+            id="withdrawal-search"
+            type="search"
+            autocomplete="off"
+            placeholder="Nombre, código o DNI"
+            [ngModel]="buscar"
+            (ngModelChange)="alCambiarBusqueda($event)"
+          />
+        </div>
+      </div>
+
+      <div class="filter-field">
+        <label for="withdrawal-service">
+          Servicio
+        </label>
+
+        <div class="input-control select-control">
+          <select
+            id="withdrawal-service"
+            [ngModel]="servicioFiltro"
+            (ngModelChange)="cambiarServicioFiltro($event)"
+          >
+            @for (
+              servicio of catalogos.servicios;
+              track servicio.valor
+            ) {
+              <option [value]="servicio.valor">
+                {{ servicio.etiqueta }}
+              </option>
+            }
+          </select>
+
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+      </div>
+
+      <div class="filter-field">
+        <label for="withdrawal-cause">
+          Causal
+        </label>
+
+        <div class="input-control select-control">
+          <select
+            id="withdrawal-cause"
+            [ngModel]="causalFiltro"
+            (ngModelChange)="cambiarCausalFiltro($event)"
+          >
+            @for (
+              causal of catalogos.causales;
+              track causal.valor
+            ) {
+              <option [value]="causal.valor">
+                {{ causal.etiqueta }}
+              </option>
+            }
+          </select>
+
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+      </div>
+
+      @if (pestanaActiva === 'casos') {
+        <div class="filter-field">
+          <label for="withdrawal-status">
+            Estado
+          </label>
+
+          <div class="input-control select-control">
+            <select
+              id="withdrawal-status"
+              [ngModel]="estadoFiltro"
+              (ngModelChange)="cambiarEstadoFiltro($event)"
+            >
+              @for (
+                estado of catalogos.estadosCasos;
+                track estado.valor
+              ) {
+                <option [value]="estado.valor">
+                  {{ estado.etiqueta }}
+                </option>
+              }
+            </select>
+
+            <i class="fa-solid fa-chevron-down"></i>
+          </div>
+        </div>
+      }
+
+      <div class="filter-field">
+        <label for="withdrawal-period">
+          Periodo
+        </label>
+
+        <div class="input-control select-control">
+          <select
+            id="withdrawal-period"
+            [ngModel]="periodoFiltro"
+            (ngModelChange)="cambiarPeriodoFiltro($event)"
+          >
+            @for (
+              periodo of catalogos.periodos;
+              track periodo.valor
+            ) {
+              <option [value]="periodo.valor">
+                {{ periodo.etiqueta }}
+              </option>
+            }
+          </select>
+
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+      </div>
+
+      <div class="filter-field">
+        <label for="withdrawal-school">
+          Escuela
+        </label>
+
+        <div class="input-control select-control">
+          <select
+            id="withdrawal-school"
+            [ngModel]="escuelaFiltro"
+            (ngModelChange)="cambiarEscuelaFiltro($event)"
+          >
+            <option [ngValue]="'todos'">
+              Todas las escuelas
+            </option>
+
+            @for (
+              escuela of catalogos.escuelas;
+              track escuela.id
+            ) {
+              <option [ngValue]="escuela.id">
+                {{ escuela.nombre }}
+              </option>
+            }
+          </select>
+
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+      </div>
+
+      <div class="filter-field">
+        <label for="withdrawal-origin">
+          Origen
+        </label>
+
+        <div class="input-control select-control">
+          <select
+            id="withdrawal-origin"
+            [ngModel]="origenFiltro"
+            (ngModelChange)="cambiarOrigenFiltro($event)"
+          >
+            @for (
+              origen of catalogos.origenes;
+              track origen.valor
+            ) {
+              <option [value]="origen.valor">
+                {{ origen.etiqueta }}
+              </option>
+            }
+          </select>
+
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button
+          type="button"
+          class="btn btn-ghost clear-button"
+          [disabled]="!hayFiltrosActivos"
+          (click)="limpiarFiltros()"
+          title="Limpiar filtros"
+          aria-label="Limpiar filtros"
+        >
+          <i class="fa-solid fa-filter-circle-xmark"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       TABLA
+  ======================================================= -->
+
+  <article class="table-card">
+
+    <div class="table-card-header">
+
+      <div class="table-title">
+
+        <span class="table-title-icon">
+          <i
+            [class]="
+              pestanaActiva === 'casos'
+                ? 'fa-solid fa-clipboard-check'
+                : 'fa-solid fa-clock-rotate-left'
+            "
+          ></i>
+        </span>
+
+        <div>
+          <h2>
+            {{
+              pestanaActiva === 'casos'
+                ? 'Casos por revisar'
+                : 'Historial de sanciones'
+            }}
+          </h2>
+
+          <p>
+            {{
+              pestanaActiva === 'casos'
+                ? 'Revisa la evidencia antes de retirar un servicio o descartar el caso.'
+                : 'Consulta las decisiones aplicadas, sus causales y responsables.'
+            }}
+          </p>
+        </div>
+      </div>
+
+      <div class="table-header-summary">
+
+        <span class="records-summary">
+          <strong>
+            {{ paginacion.totalRegistros }}
+          </strong>
+
+          {{
+            paginacion.totalRegistros === 1
+              ? 'registro'
+              : 'registros'
+          }}
+        </span>
+
+        @if (sincronizandoSilenciosamente) {
+          <span class="sync-indicator">
+            <i class="fa-solid fa-circle-notch fa-spin"></i>
+            Sincronizando
+          </span>
+        }
+      </div>
+    </div>
+
+    @if (cargandoInicial) {
+
+      <div class="state-container loading-state">
+        <span class="state-icon loading-icon">
+          <i class="fa-solid fa-circle-notch fa-spin"></i>
+        </span>
+
+        <h3>
+          Cargando información
+        </h3>
+
+        <p>
+          Espere un momento mientras se consultan los registros.
+        </p>
+      </div>
+
+    } @else if (errorCarga) {
+
+      <div class="state-container error-state">
+        <span class="state-icon">
+          <i class="fa-solid fa-cloud-arrow-down"></i>
+        </span>
+
+        <h3>
+          No se pudo cargar la información
+        </h3>
+
+        <p>
+          {{ mensajeErrorCarga }}
+        </p>
+
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="reintentarCarga()"
+        >
+          <i class="fa-solid fa-rotate-right"></i>
+          Reintentar
+        </button>
+      </div>
+
+    } @else {
+
+      <div
+        class="table-shell"
+        [class.table-loading]="cargandoTabla"
+      >
+
+        @if (cargandoTabla) {
+          <div class="table-overlay">
+            <i class="fa-solid fa-circle-notch fa-spin"></i>
+          </div>
+        }
+
+        <div class="table-scroll">
+
+          @if (pestanaActiva === 'casos') {
+
+            <table class="data-table cases-table">
+              <thead>
+                <tr>
+                  <th>Becario</th>
+                  <th>Servicio y periodo</th>
+                  <th>Acumulación</th>
+                  <th>Causal</th>
+                  <th>Última falta</th>
+                  <th>Estado</th>
+                  <th class="actions-column">Acción</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (
+                  caso of casos;
+                  track caso.idCaso
+                ) {
+                  <tr
+                    [class.row-risk]="caso.alertaRetiro"
+                    [class.row-blocked]="caso.justificacionesPendientes.existen"
+                  >
+                    <td>
+                      <div class="person-cell">
+                        <span class="avatar">
+                          {{ caso.becario.iniciales }}
+                        </span>
+
+                        <div class="person-data">
+                          <strong>
+                            {{ caso.becario.nombreCompleto }}
+                          </strong>
+
+                          <span>
+                            {{ caso.becario.codigoUniversitario }}
+                            ·
+                            {{ caso.becario.escuela.nombre }}
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td>
+                      <div class="stack-cell">
+                        <span
+                          class="service-badge"
+                          [ngClass]="servicioClase(caso.servicio)"
+                        >
+                          <i
+                            [class]="
+                              caso.servicio === 'desayuno'
+                                ? 'fa-solid fa-mug-hot'
+                                : 'fa-solid fa-bowl-food'
+                            "
+                          ></i>
+
+                          {{ caso.servicioEtiqueta }}
+                        </span>
+
+                        <small>
+                          {{ caso.periodo.etiqueta }}
+                        </small>
+                      </div>
+                    </td>
+
+                    <td>
+                      <div class="metrics-inline">
+                        <span title="Faltas consecutivas">
+                          <strong>
+                            {{ caso.faltas.consecutivas }}
+                          </strong>
+                          consecutivas
+                        </span>
+
+                        <span title="Faltas acumuladas en el mes">
+                          <strong>
+                            {{ caso.faltas.acumuladasMes }}
+                          </strong>
+                          acumuladas
+                        </span>
+                      </div>
+                    </td>
+
+                    <td>
+                      <div class="cause-cell">
+                        <span class="cause-title">
+                          {{ causalResumen(caso.causal) }}
+                        </span>
+
+                        @if (caso.justificacionesPendientes.existen) {
+                          <span class="pending-document">
+                            <i class="fa-solid fa-file-circle-exclamation"></i>
+                            {{ caso.justificacionesPendientes.cantidad }} pendiente(s)
+                          </span>
+                        }
+                      </div>
+                    </td>
+
+                    <td>
+                      <span class="date-cell">
+                        {{ formatearFecha(caso.ultimaFalta?.fecha) }}
+                      </span>
+                    </td>
+
+                    <td>
+                      <div class="stack-cell">
+                        <span
+                          class="status-badge"
+                          [ngClass]="estadoCasoClase(caso.estadoRevision)"
+                        >
+                          {{ caso.estadoRevisionEtiqueta }}
+                        </span>
+
+                        <span
+                          class="origin-label"
+                          [ngClass]="origenClase(caso.origen)"
+                        >
+                          {{ caso.origenEtiqueta }}
+                        </span>
+                      </div>
+                    </td>
+
+                    <td class="actions-column">
+                      <button
+                        type="button"
+                        class="btn btn-table"
+                        (click)="abrirCaso(caso)"
+                      >
+                        <i
+                          [class]="
+                            caso.permisos.puedeRevisar
+                              ? 'fa-solid fa-magnifying-glass'
+                              : 'fa-regular fa-eye'
+                          "
+                        ></i>
+
+                        {{
+                          caso.permisos.puedeRevisar
+                            ? 'Revisar'
+                            : 'Ver'
+                        }}
+                      </button>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td
+                      class="empty-table-cell"
+                      colspan="7"
+                    >
+                      <div class="empty-inline">
+                        <i class="fa-regular fa-circle-check"></i>
+
+                        <div>
+                          <strong>
+                            No se encontraron casos
+                          </strong>
+
+                          <span>
+                            Cambie los filtros o espere a que el sistema detecte nuevas causales.
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+
+          } @else {
+
+            <table class="data-table history-table">
+              <thead>
+                <tr>
+                  <th>Becario</th>
+                  <th>Sanción</th>
+                  <th>Servicio y periodo</th>
+                  <th>Evidencia</th>
+                  <th>Fecha</th>
+                  <th class="actions-column">Acción</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (
+                  sancion of sanciones;
+                  track sancion.idSancion
+                ) {
+                  <tr
+                    [class.row-withdrawal]="sancion.retiroServicio"
+                  >
+                    <td>
+                      <div class="person-cell">
+                        <span class="avatar history-avatar">
+                          {{ sancion.becario.iniciales }}
+                        </span>
+
+                        <div class="person-data">
+                          <strong>
+                            {{ sancion.becario.nombreCompleto }}
+                          </strong>
+
+                          <span>
+                            {{ sancion.becario.codigoUniversitario }}
+                            ·
+                            {{ sancion.becario.escuela.nombre }}
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td>
+                      <div class="stack-cell">
+                        <strong class="sanction-title">
+                          {{ sancion.tipoSancion.nombre }}
+                        </strong>
+
+                      </div>
+                    </td>
+
+                    <td>
+                      <div class="stack-cell">
+                        <span
+                          class="service-badge"
+                          [ngClass]="servicioClase(sancion.servicio)"
+                        >
+                          {{ sancion.servicioEtiqueta || 'General' }}
+                        </span>
+
+                        <small>
+                          {{ sancion.periodo?.etiqueta || 'Sin periodo' }}
+                        </small>
+                      </div>
+                    </td>
+
+                    <td>
+                      <div class="metrics-inline">
+                        <span>
+                          <strong>
+                            {{ sancion.evidencia.faltasConsecutivas ?? 0 }}
+                          </strong>
+                          consecutivas
+                        </span>
+
+                        <span>
+                          <strong>
+                            {{ sancion.evidencia.faltasAcumuladasMes ?? 0 }}
+                          </strong>
+                          acumuladas
+                        </span>
+                      </div>
+                    </td>
+
+                    <td>
+                      <span class="date-cell">
+                        {{ formatearFechaHora(sancion.fechaSancion) }}
+                      </span>
+                    </td>
+
+                    <td class="actions-column">
+                      <button
+                        type="button"
+                        class="btn btn-table"
+                        (click)="abrirSancion(sancion)"
+                      >
+                        <i class="fa-regular fa-eye"></i>
+                        Ver
+                      </button>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td
+                      class="empty-table-cell"
+                      colspan="6"
+                    >
+                      <div class="empty-inline">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+
+                        <div>
+                          <strong>
+                            No se encontraron sanciones
+                          </strong>
+
+                          <span>
+                            No existen registros que coincidan con los filtros aplicados.
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+
+        <footer class="table-footer">
+
+          <div class="results-information">
+            <span>
+              Mostrando
+
+              <strong>
+                {{ paginacion.desde }}–{{ paginacion.hasta }}
+              </strong>
+
+              de
+
+              <strong>
+                {{ paginacion.totalRegistros }}
+              </strong>
+            </span>
+          </div>
+
+          <nav
+            class="pagination"
+            aria-label="Paginación de retiros y sanciones"
+          >
+            <button
+              type="button"
+              class="pagination-button arrow"
+              [disabled]="!paginacion.tieneAnterior"
+              (click)="paginaAnterior()"
+              aria-label="Página anterior"
+            >
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            @for (
+              item of itemsPaginacion;
+              track $index
+            ) {
+              @if (item.tipo === 'pagina') {
+                <button
+                  type="button"
+                  class="pagination-button"
+                  [class.active]="item.valor === pagina"
+                  (click)="irPagina(item.valor)"
+                >
+                  {{ item.valor }}
+                </button>
+              } @else {
+                <span class="pagination-separator">
+                  …
+                </span>
+              }
+            }
+
+            <button
+              type="button"
+              class="pagination-button arrow"
+              [disabled]="!paginacion.tieneSiguiente"
+              (click)="paginaSiguiente()"
+              aria-label="Página siguiente"
+            >
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </nav>
+
+          <div class="footer-actions">
+            <label class="rows-control">
+              <span>
+                Filas:
+              </span>
+
+              <select
+                [ngModel]="limite"
+                (ngModelChange)="cambiarLimite($event)"
+              >
+                @for (
+                  opcion of catalogos.limites;
+                  track opcion
+                ) {
+                  <option [ngValue]="opcion">
+                    {{ opcion }}
+                  </option>
+                }
+              </select>
+            </label>
+          </div>
+        </footer>
+      </div>
+    }
+  </article>
+</section>
+
+<!-- ========================================================
+     MODAL DE REVISIÓN / DETALLE
+========================================================= -->
+
+@if (modalAbierto) {
+  <div
+    class="modal-backdrop"
+    role="presentation"
+    (mousedown)="cerrarModal()"
+  >
+    <section
+      class="review-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="review-modal-title"
+      (mousedown)="$event.stopPropagation()"
+    >
+      <header class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-icon">
+            <i
+              [class]="
+                modoModal === 'caso'
+                  ? 'fa-solid fa-clipboard-check'
+                  : 'fa-solid fa-file-shield'
+              "
+            ></i>
+          </span>
+
+          <div>
+            <span class="modal-eyebrow">
+              {{
+                modoModal === 'caso'
+                  ? 'Evaluación administrativa'
+                  : 'Registro histórico'
+              }}
+            </span>
+
+            <h2 id="review-modal-title">
+              {{
+                modoModal === 'caso'
+                  ? 'Revisión del caso'
+                  : 'Detalle de la sanción'
+              }}
+            </h2>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="modal-close"
+          [disabled]="procesandoDecision"
+          (click)="cerrarModal()"
+          aria-label="Cerrar"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </header>
+
+      @if (cargandoDetalle) {
+        <div class="modal-loading">
+          <i class="fa-solid fa-circle-notch fa-spin"></i>
+
+          <strong>
+            Cargando evidencia
+          </strong>
+
+          <span>
+            Estamos preparando la información del caso.
+          </span>
+        </div>
+      } @else {
+        <div class="modal-body">
+
+          <!-- =================================================
+               COLUMNA DE EVIDENCIA
+          ================================================== -->
+
+          <div class="evidence-column">
+
+            <article class="profile-card">
+              <span class="profile-avatar">
+                {{ inicialesBecarioDetalle }}
+              </span>
+
+              <div class="profile-main">
+                <h3>
+                  {{ nombreBecarioDetalle }}
+                </h3>
+
+                <p>
+                  {{ codigoUniversitarioDetalle }}
+                  ·
+                  {{ codigoBecarioDetalle }}
+                </p>
+
+                <span>
+                  <i class="fa-solid fa-graduation-cap"></i>
+                  {{ escuelaDetalle }}
+                </span>
+              </div>
+
+              <div class="profile-benefit">
+                <span>
+                  Beneficio actual
+                </span>
+
+                <strong>
+                  {{
+                    detalleCaso
+                      ? beneficioEtiqueta(
+                          detalleCaso.becario.tieneDesayuno,
+                          detalleCaso.becario.tieneAlmuerzo
+                        )
+                      : detalleSancion
+                        ? beneficioEtiqueta(
+                            detalleSancion.beneficioActual.desayuno,
+                            detalleSancion.beneficioActual.almuerzo
+                          )
+                        : '—'
+                  }}
+                </strong>
+              </div>
+            </article>
+
+            <div class="evidence-summary-grid">
+              <article>
+                <span class="summary-icon service-summary">
+                  <i class="fa-solid fa-utensils"></i>
+                </span>
+
+                <div>
+                  <span>Servicio evaluado</span>
+                  <strong>{{ servicioDetalle }}</strong>
+                </div>
+              </article>
+
+              <article>
+                <span class="summary-icon period-summary">
+                  <i class="fa-regular fa-calendar"></i>
+                </span>
+
+                <div>
+                  <span>Periodo</span>
+                  <strong>{{ periodoDetalle }}</strong>
+                </div>
+              </article>
+
+              <article>
+                <span class="summary-icon consecutive-summary">
+                  <i class="fa-solid fa-link"></i>
+                </span>
+
+                <div>
+                  <span>Consecutivas</span>
+                  <strong>
+                    {{
+                      detalleCaso?.contador?.faltasConsecutivas
+                      ?? detalleSancion?.evidencia?.faltasConsecutivas
+                      ?? 0
+                    }}
+                  </strong>
+                </div>
+              </article>
+
+              <article>
+                <span class="summary-icon accumulated-summary">
+                  <i class="fa-solid fa-layer-group"></i>
+                </span>
+
+                <div>
+                  <span>Acumuladas</span>
+                  <strong>
+                    {{
+                      detalleCaso?.contador?.faltasAcumuladasMes
+                      ?? detalleSancion?.evidencia?.faltasAcumuladasMes
+                      ?? 0
+                    }}
+                  </strong>
+                </div>
+              </article>
+            </div>
+
+            @if (detalleCaso) {
+              <section class="evidence-section">
+                <div class="evidence-section-head">
+                  <div>
+                    <h3>
+                      Faltas que sustentan la causal
+                    </h3>
+
+                    <p>
+                      Faltas injustificadas del mismo servicio y periodo evaluado.
+                    </p>
+                  </div>
+
+                  <span class="section-count">
+                    {{ detalleCaso.evidencia.faltasQueSustentanCausal.length }} falta(s)
+                  </span>
+                </div>
+
+                <div class="attendance-history">
+                  @for (
+                    asistencia of detalleCaso.evidencia.faltasQueSustentanCausal;
+                    track asistencia.id
+                  ) {
+                    <article class="attendance-item">
+                      <span
+                        class="attendance-dot"
+                        [ngClass]="asistenciaClase(asistencia.estado)"
+                      ></span>
+
+                      <div class="attendance-date">
+                        <strong>
+                          {{ formatearFecha(asistencia.fecha) }}
+                        </strong>
+
+                        <span>
+                          {{ asistencia.horaRegistro || 'Sin hora' }}
+                        </span>
+                      </div>
+
+                      <span
+                        class="attendance-status"
+                        [ngClass]="asistenciaClase(asistencia.estado)"
+                      >
+                        {{ asistenciaEtiqueta(asistencia.estado) }}
+                      </span>
+
+                      <div class="attendance-note">
+                        @if (asistencia.justificacion) {
+                          <span class="justification-chip">
+                            <i class="fa-solid fa-file-lines"></i>
+                            Justificación {{ asistencia.justificacion.estado }}
+                          </span>
+                        } @else {
+                          <span>
+                            {{ asistencia.observacion || 'Sin observación' }}
+                          </span>
+                        }
+                      </div>
+                    </article>
+                  } @empty {
+                    <div class="empty-evidence">
+                      <i class="fa-regular fa-folder-open"></i>
+                      No existen faltas injustificadas para este servicio y periodo.
+                    </div>
+                  }
+                </div>
+              </section>
+
+              @if (
+                detalleCaso.evidencia.justificacionesPendientes.existen
+              ) {
+                <section class="pending-justifications-box">
+                  <div class="warning-box-title">
+                    <i class="fa-solid fa-file-circle-exclamation"></i>
+
+                    <div>
+                      <strong>
+                        Justificaciones pendientes
+                      </strong>
+
+                      <span>
+                        El caso no puede resolverse hasta finalizar estas solicitudes.
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="pending-request-list">
+                    @for (
+                      solicitud of detalleCaso.evidencia.justificacionesPendientes.solicitudes;
+                      track solicitud.idJustificacion
+                    ) {
+                      <article>
+                        <span>
+                          {{ formatearFecha(solicitud.fechaAsistencia) }}
+                        </span>
+
+                        <strong>
+                          {{ solicitud.tipo }}
+                        </strong>
+
+                        <small>
+                          {{ solicitud.motivo }}
+                        </small>
+                      </article>
+                    }
+                  </div>
+                </section>
+              }
+
+            }
+          </div>
+
+          <!-- =================================================
+               COLUMNA DE DECISIÓN
+          ================================================== -->
+
+          <aside class="decision-column">
+
+            @if (modoModal === 'caso' && detalleCaso) {
+              <div class="decision-heading">
+                <span
+                  class="status-badge large-status"
+                  [ngClass]="estadoCasoClase(detalleCaso.contador.estadoRevision)"
+                >
+                  {{ detalleCaso.contador.estadoRevisionEtiqueta }}
+                </span>
+
+                <span
+                  class="origin-label modal-origin"
+                  [ngClass]="origenClase(detalleCaso.contador.origen)"
+                >
+                  {{
+                    detalleCaso.contador.origen === 'calculado'
+                      ? 'Calculado por el sistema'
+                      : 'Histórico importado'
+                  }}
+                </span>
+              </div>
+
+              <section class="cause-panel">
+                <span class="panel-label">
+                  Causal detectada
+                </span>
+
+                <h3>
+                  {{ detalleCaso.contador.causalEtiqueta || 'Sin causal vigente' }}
+                </h3>
+
+                <p>
+                  La evaluación corresponde únicamente al servicio de
+                  <strong>
+                    {{ detalleCaso.contador.servicioEtiqueta.toLowerCase() }}
+                  </strong>
+                  durante
+                  <strong>
+                    {{ periodoDetalle }}
+                  </strong>.
+                </p>
+              </section>
+
+              @if (!detalleCaso.puedeResolver) {
+                <section class="blocking-panel">
+                  <div class="blocking-title">
+                    <i class="fa-solid fa-lock"></i>
+
+                    <strong>
+                      Decisión no disponible
+                    </strong>
+                  </div>
+
+                  <ul>
+                    @if (detalleCaso.bloqueos.tieneJustificacionesPendientes) {
+                      <li>
+                        Existen justificaciones pendientes relacionadas.
+                      </li>
+                    }
+
+                    @if (detalleCaso.bloqueos.servicioYaRetirado) {
+                      <li>
+                        El servicio evaluado ya fue retirado.
+                      </li>
+                    }
+
+                    @if (detalleCaso.bloqueos.casoHistorico) {
+                      <li>
+                        El caso es histórico y solo puede consultarse.
+                      </li>
+                    }
+
+                    @if (detalleCaso.bloqueos.casoYaResuelto) {
+                      <li>
+                        El caso ya fue atendido o descartado.
+                      </li>
+                    }
+
+                    @if (detalleCaso.bloqueos.causalNoVigente) {
+                      <li>
+                        La causal dejó de estar vigente después del recálculo.
+                      </li>
+                    }
+                  </ul>
+                </section>
+              }
+
+              @if (detalleCaso.puedeResolver) {
+                <section class="observation-panel">
+                  <label for="withdrawal-observation">
+                    Sustento de la decisión
+                  </label>
+
+                  <textarea
+                    id="withdrawal-observation"
+                    [ngModel]="observacionRevision"
+                    (ngModelChange)="observacionRevision = $event"
+                    [maxlength]="maximoObservacion"
+                    placeholder="Describa de manera clara el motivo de la decisión administrativa."
+                  ></textarea>
+
+                  <div class="textarea-footer">
+                    <span>
+                      Mínimo 5 caracteres.
+                    </span>
+
+                    <span>
+                      {{ observacionRestante }} disponibles
+                    </span>
+                  </div>
+                </section>
+              } @else if (detalleCaso.contador.observacionRevision) {
+                <section class="observation-panel readonly-observation">
+                  <label>
+                    Observación de revisión
+                  </label>
+
+                  <div class="readonly-text">
+                    {{ detalleCaso.contador.observacionRevision }}
+                  </div>
+                </section>
+              }
+
+              @if (
+                detalleCaso.contador.fechaRevision ||
+                detalleCaso.contador.revisadoPor
+              ) {
+                <section class="review-audit">
+                  <span>
+                    Revisión registrada
+                  </span>
+
+                  <strong>
+                    {{ formatearFechaHora(detalleCaso.contador.fechaRevision) }}
+                  </strong>
+
+                  <small>
+                    Usuario ID:
+                    {{ detalleCaso.contador.revisadoPor || 'No disponible' }}
+                  </small>
+                </section>
+              }
+
+              <div class="decision-actions">
+                @if (detalleCaso.puedeResolver) {
+                  <button
+                    type="button"
+                    class="btn btn-outline"
+                    [disabled]="procesandoDecision"
+                    (click)="descartarCaso()"
+                  >
+                    <i class="fa-regular fa-circle-xmark"></i>
+                    Descartar caso
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn btn-danger"
+                    [disabled]="procesandoDecision"
+                    (click)="retirarServicio()"
+                  >
+                    <i class="fa-solid fa-user-minus"></i>
+                    Retirar {{ detalleCaso.contador.servicioEtiqueta.toLowerCase() }}
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn btn-primary full-button"
+                    (click)="cerrarModal(true)"
+                  >
+                    Cerrar detalle
+                  </button>
+                }
+              </div>
+
+            } @else if (detalleSancion) {
+              <div class="decision-heading">
+                <span class="status-badge status-attended large-status">
+                  Registrada
+                </span>
+
+                <span
+                  class="origin-label modal-origin"
+                  [ngClass]="origenClase(detalleSancion.origenRegistro)"
+                >
+                  {{ detalleSancion.origenEtiqueta }}
+                </span>
+              </div>
+
+              <section class="cause-panel sanction-panel">
+                <span class="panel-label">
+                  Tipo de sanción
+                </span>
+
+                <h3>
+                  {{ detalleSancion.tipoSancion.nombre }}
+                </h3>
+
+                <p>
+                  {{
+                    detalleSancion.tipoSancion.descripcion ||
+                    detalleSancion.causalEtiqueta ||
+                    'Sanción registrada administrativamente.'
+                  }}
+                </p>
+              </section>
+
+              <section class="history-data-list">
+                <article>
+                  <span>Fecha de sanción</span>
+                  <strong>
+                    {{ formatearFechaHora(detalleSancion.fechaSancion) }}
+                  </strong>
+                </article>
+
+                <article>
+                  <span>Responsable</span>
+                  <strong>
+                    {{ detalleSancion.responsable.nombre || 'No registrado' }}
+                  </strong>
+                  <small>
+                    {{ detalleSancion.responsable.codigoUsuario || '—' }}
+                  </small>
+                </article>
+
+                <article>
+                  <span>Efecto aplicado</span>
+                  <strong>
+                    {{
+                      detalleSancion.retiroServicio
+                        ? 'Retiro del servicio'
+                        : 'Registro sin retiro'
+                    }}
+                  </strong>
+                </article>
+
+                <article>
+                  <span>Beneficio actual</span>
+                  <strong>
+                    {{
+                      beneficioEtiqueta(
+                        detalleSancion.beneficioActual.desayuno,
+                        detalleSancion.beneficioActual.almuerzo
+                      )
+                    }}
+                  </strong>
+                </article>
+              </section>
+
+              <section class="observation-panel readonly-observation">
+                <label>
+                  Motivo detallado
+                </label>
+
+                <div class="readonly-text">
+                  {{ detalleSancion.motivoDetallado }}
+                </div>
+              </section>
+
+              <div class="decision-actions">
+                <button
+                  type="button"
+                  class="btn btn-primary full-button"
+                  (click)="cerrarModal(true)"
+                >
+                  Cerrar detalle
+                </button>
+              </div>
+            }
+          </aside>
+        </div>
+      }
+    </section>
+  </div>
+}

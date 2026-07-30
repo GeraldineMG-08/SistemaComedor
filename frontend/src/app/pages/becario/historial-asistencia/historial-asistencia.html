@@ -1,0 +1,268 @@
+<div class="historial-container animate-fade-in-up max-w-7xl mx-auto px-4 py-6">
+
+  <!-- BANNER DE ERROR DEL SISTEMA -->
+  @if (errorMensaje()) {
+    <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg shadow-sm flex items-center gap-3">
+      <i class="fa-solid fa-triangle-exclamation text-red-500 text-xl"></i>
+      <div>
+        <p class="text-sm font-bold text-red-700">Error del Sistema</p>
+        <p class="text-sm text-red-600">{{ errorMensaje() }}</p>
+      </div>
+    </div>
+  }
+
+  <!-- ENCABEZADO PRINCIPAL -->
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-2 gap-4">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-800 tracking-tight">Historial de Asistencia</h2>
+      <p class="text-slate-500 text-sm mt-0.5">Monitorea tu cumplimiento y evita sanciones.</p>
+    </div>
+    
+    <div class="flex flex-col items-start md:items-end gap-2">
+      <div class="bg-white px-3.5 py-1.5 rounded-lg shadow-sm border border-slate-200 text-xs font-semibold text-slate-600 flex items-center gap-2">
+        <i class="fa-regular fa-calendar text-blue-600"></i> Hoy: {{ fechaHoy() }}
+      </div>
+      <a routerLink="/becario/justificar-falta" class="text-xs text-blue-600 hover:text-blue-800 font-bold hover:underline flex items-center gap-1 transition-colors">
+        Ir a Justificaciones <i class="fa-solid fa-arrow-right text-[10px]"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- ALERTA DE RIESGO ACADÉMICO -->
+  @if (riesgo().mensajeAlerta) {
+    <div [ngClass]="riesgo().estadoCritico ? 'bg-red-50 border-red-200 text-red-800' : 'bg-amber-50 border-amber-200 text-amber-800'"
+         class="border rounded-xl p-4 mb-6 shadow-sm flex items-start gap-3.5 animate-pulse-light">
+      <i class="fa-solid" [ngClass]="riesgo().estadoCritico ? 'fa-circle-exclamation text-red-600' : 'fa-triangle-exclamation text-amber-600'" class="text-xl mt-0.5"></i>
+      <div>
+        <h4 class="font-bold text-xs uppercase tracking-wider mb-0.5">Estado de Riesgo Académico</h4>
+        <p class="text-sm font-medium">{{ riesgo().mensajeAlerta }}</p>
+        <p class="text-xs mt-1 opacity-80">Regla institucional: 3 faltas consecutivas o 5 alternadas conllevan a la pérdida del beneficio.</p>
+      </div>
+    </div>
+  }
+
+  <!-- TARJETAS METRICAS DE INDICADORES -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+    
+    <!-- Racha Consecutiva -->
+    <div class="metric-card bg-white p-4 rounded-2xl shadow-sm border border-slate-100 relative overflow-hidden group">
+      <div class="card-bg-accent" [ngClass]="riesgo().consecutivasActuales > 0 ? 'bg-red-500/10' : 'bg-slate-500/5'"></div>
+      <div class="relative">
+        <p class="text-slate-400 text-[11px] font-bold uppercase tracking-wider mb-1">Racha Consecutiva</p>
+        <div class="flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold" [ngClass]="riesgo().consecutivasActuales > 0 ? 'text-red-600' : 'text-slate-800'">
+            {{ riesgo().consecutivasActuales }}
+          </span>
+          <span class="text-xs text-slate-400 font-medium">/ 3 Permitidas</span>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center gap-1.5 text-xs text-slate-500 font-medium">
+        <i class="fa-solid fa-fire text-xs" [ngClass]="riesgo().consecutivasActuales > 0 ? 'text-red-500' : 'text-slate-300'"></i> 
+        Faltas seguidas actuales
+      </div>
+    </div>
+
+    <!-- Faltas Alternadas -->
+    <div class="metric-card bg-white p-4 rounded-2xl shadow-sm border border-slate-100 relative overflow-hidden group">
+      <div class="card-bg-accent" [ngClass]="riesgo().alternadasTotales > 0 ? 'bg-amber-500/10' : 'bg-slate-500/5'"></div>
+      <div class="relative">
+        <p class="text-slate-400 text-[11px] font-bold uppercase tracking-wider mb-1">Faltas Alternadas</p>
+        <div class="flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold" [ngClass]="riesgo().alternadasTotales > 0 ? 'text-amber-600' : 'text-slate-800'">
+            {{ riesgo().alternadasTotales }}
+          </span>
+          <span class="text-xs text-slate-400 font-medium">/ 5 Permitidas</span>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center gap-1.5 text-xs text-slate-500 font-medium">
+        <i class="fa-solid fa-layer-group text-xs" [ngClass]="riesgo().alternadasTotales > 0 ? 'text-amber-500' : 'text-slate-300'"></i> 
+        Acumulado total
+      </div>
+    </div>
+
+    <!-- Asistencias -->
+    <div class="metric-card bg-white p-4 rounded-2xl shadow-sm border border-slate-100 relative overflow-hidden group">
+      <div class="card-bg-accent bg-emerald-500/10"></div>
+      <div class="relative">
+        <p class="text-slate-400 text-[11px] font-bold uppercase tracking-wider mb-1">Asistencias</p>
+        <div class="flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold text-slate-800">{{ stats().presentes }}</span>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center gap-1.5 text-xs text-emerald-600 font-medium">
+        <i class="fa-solid fa-circle-check text-xs"></i> Comidas consumidas
+      </div>
+    </div>
+
+    <!-- Justificadas -->
+    <div class="metric-card bg-white p-4 rounded-2xl shadow-sm border border-slate-100 relative overflow-hidden group">
+      <div class="card-bg-accent bg-blue-500/10"></div>
+      <div class="relative">
+        <p class="text-slate-400 text-[11px] font-bold uppercase tracking-wider mb-1">Justificadas</p>
+        <div class="flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold text-slate-800">{{ stats().justificadas }}</span>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center gap-1.5 text-xs text-blue-600 font-medium">
+        <i class="fa-solid fa-file-shield text-xs"></i> Exoneraciones
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SECCIÓN DE FILTROS Y TABLA -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+    
+    <!-- BARRA DE FILTROS -->
+    <div class="p-5 border-b border-slate-100 bg-white">
+      <form [formGroup]="filterForm" (ngSubmit)="cargarHistorial()" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+        
+        <!-- Rango de Fechas -->
+        <div class="md:col-span-4">
+          <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Rango de Fechas</label>
+          <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 input-focus-ring">
+            <input type="date" formControlName="fecha_inicio" class="bg-transparent border-none text-xs text-slate-700 focus:outline-none w-full">
+            <span class="text-slate-300 font-light">-</span>
+            <input type="date" formControlName="fecha_fin" class="bg-transparent border-none text-xs text-slate-700 focus:outline-none w-full">
+          </div>
+        </div>
+
+        <!-- Servicio -->
+        <div class="md:col-span-3">
+          <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Servicio</label>
+          <div class="relative">
+            <select formControlName="servicio" class="w-full bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl p-2.5 appearance-none focus:outline-none input-focus-ring pr-8 font-medium">
+              <option value="">Todos los servicios</option>
+              <option value="desayuno">Desayuno</option>
+              <option value="almuerzo">Almuerzo</option>
+              <option value="cena">Cena</option>
+            </select>
+            <i class="fa-solid fa-chevron-down absolute right-3 top-3 text-[10px] text-slate-400 pointer-events-none"></i>
+          </div>
+        </div>
+
+        <!-- Estado -->
+        <div class="md:col-span-3">
+          <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Estado</label>
+          <div class="relative">
+            <select formControlName="estado" class="w-full bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl p-2.5 appearance-none focus:outline-none input-focus-ring pr-8 font-medium">
+              <option value="">Todos los estados</option>
+              <option value="presente">Presente</option>
+              <option value="falta_injustificada">Falta</option>
+              <option value="falta_justificada">Justificada</option>
+            </select>
+            <i class="fa-solid fa-chevron-down absolute right-3 top-3 text-[10px] text-slate-400 pointer-events-none"></i>
+          </div>
+        </div>
+
+          <!-- Botones de Acción -->
+          <div class="md:col-span-2 flex gap-2">
+            <button
+              type="submit"
+              class="flex-1 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm py-2.5 px-4 rounded-xl shadow-sm transition-all duration-200 flex items-center justify-center gap-2">
+              <i class="fa-solid fa-filter"></i>
+              <span>Filtrar</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="limpiarFiltros()"
+              class="h-11 w-11 flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 hover:text-slate-700 active:scale-95 transition-all duration-200 shadow-sm"
+              title="Limpiar filtros">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+          </div>
+
+      </form>
+    </div>
+
+    <!-- TABLA DE REGISTROS -->
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs text-slate-600">
+        <thead class="bg-slate-50/70 text-[11px] uppercase text-slate-500 font-bold border-b border-slate-100">
+          <tr>
+            <th class="px-6 py-3.5">Fecha</th>
+            <th class="px-6 py-3.5">Hora</th>
+            <th class="px-6 py-3.5">Servicio</th>
+            <th class="px-6 py-3.5 text-center">Estado</th>
+            <th class="px-6 py-3.5 text-center">Acción</th>
+          </tr>
+        </thead>
+        
+        <tbody class="divide-y divide-slate-100">
+          @if (isLoading()) {
+            <tr>
+              <td colspan="5" class="px-6 py-12 text-center text-slate-400">
+                <i class="fa-solid fa-circle-notch fa-spin text-2xl text-blue-600 mb-2"></i>
+                <p class="font-medium">Cargando asistencias...</p>
+              </td>
+            </tr>
+          } @else if (registros().length > 0) {
+            @for (reg of registros(); track reg.id) {
+              <tr class="hover:bg-slate-50/80 transition-colors">
+                <td class="px-6 py-4 font-semibold text-slate-800">{{ reg.fecha | date:'dd/MM/yyyy' }}</td>
+                <td class="px-6 py-4 font-mono text-slate-500">{{ reg.hora_registro }}</td>
+                <td class="px-6 py-4 capitalize">
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 text-xs">
+                      <i class="fa-solid" [ngClass]="getIconoServicio(reg.servicio)"></i>
+                    </div>
+                    <span class="font-medium text-slate-700">{{ reg.servicio }}</span>
+                  </div>
+                </td>
+                <td class="px-6 py-4 text-center">
+                  @switch (reg.estado) {
+                    @case ('presente') {
+                      <span class="badge-pill badge-presente">
+                        <i class="fa-regular fa-circle-check"></i> Asistió
+                      </span>
+                    }
+                    @case ('falta_injustificada') {
+                      <span class="badge-pill badge-falta">
+                        <i class="fa-regular fa-circle-xmark"></i> Falta
+                      </span>
+                    }
+                    @case ('falta_justificada') {
+                      <span class="badge-pill badge-justificada">
+                        <i class="fa-regular fa-clock"></i> Justificada
+                      </span>
+                    }
+                  }
+                </td>
+                <td class="px-6 py-4 text-center">
+                  @if (reg.estado === 'falta_injustificada') {
+                    <a routerLink="/becario/justificar-falta" class="text-blue-600 hover:text-blue-800 font-bold hover:underline">
+                      Justificar
+                    </a>
+                  } @else {
+                    <span class="text-slate-300">-</span>
+                  }
+                </td>
+              </tr>
+            }
+          } @else {
+            <!-- ESTADO VACÍO (Coincide exactamente con tu prototipo UI) -->
+            <tr>
+              <td colspan="5" class="px-6 py-16 text-center">
+                <div class="flex flex-col items-center justify-center text-slate-400">
+                  <div class="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center mb-3 text-slate-400">
+                    <i class="fa-solid fa-inbox text-2xl"></i>
+                  </div>
+                  <p class="font-semibold text-slate-600 text-sm">No se encontraron registros.</p>
+                  <p class="text-xs text-slate-400 mt-0.5">Recuerda que las faltas solo aparecen si se ha realizado el cierre del servicio.</p>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    
+    <!-- PIE DE TABLA -->
+    <div class="p-4 border-t border-slate-100 bg-slate-50/50 rounded-b-2xl flex justify-between items-center text-xs text-slate-500 font-medium">
+      <span>Mostrando {{ registros().length }} registros</span>
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,1067 @@
+<section class="attendance-page">
+
+  <!-- ======================================================
+       ENCABEZADO
+  ======================================================= -->
+
+  <header class="page-header">
+
+    <div class="page-heading">
+
+      <h1>
+        Control de asistencia
+      </h1>
+
+      <p>
+        Registra y consulta la asistencia de los becarios en los servicios del comedor universitario.
+      </p>
+    </div>
+
+    <div
+      class="journey-status"
+      [ngClass]="claseEstadoJornada"
+    >
+      <span class="journey-status-dot"></span>
+
+      <div>
+        <span>
+          {{ estadoJornadaEtiqueta }}
+        </span>
+
+        <strong>
+          {{ servicioEtiqueta }} · {{ fechaResumen }}
+        </strong>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================
+       INDICADORES
+  ======================================================= -->
+
+  <section
+    class="stats-grid"
+    aria-label="Resumen de asistencia"
+  >
+
+    <article class="stat-card">
+
+      <span class="stat-icon">
+
+        <i class="fa-solid fa-users"></i>
+      </span>
+
+      <div class="stat-content">
+
+        <span class="stat-label">
+          Total programados
+        </span>
+
+        <strong class="stat-value">
+          {{ resumen.totalProgramados }}
+        </strong>
+      </div>
+    </article>
+
+    <article class="stat-card">
+
+      <span class="stat-icon">
+
+        <i class="fa-solid fa-user-check"></i>
+      </span>
+
+      <div class="stat-content">
+
+        <span class="stat-label">
+          Presentes
+        </span>
+
+        <strong class="stat-value">
+          {{ resumen.presentes }}
+        </strong>
+      </div>
+    </article>
+
+    <article class="stat-card">
+
+      <span class="stat-icon">
+
+        <i class="fa-solid fa-user-xmark"></i>
+      </span>
+
+      <div class="stat-content">
+
+        <span class="stat-label">
+          Ausentes
+        </span>
+
+        <strong class="stat-value">
+          {{ resumen.ausentes }}
+        </strong>
+      </div>
+    </article>
+
+    <article class="stat-card">
+
+      <span class="stat-icon">
+
+        <i class="fa-solid fa-file-circle-check"></i>
+      </span>
+
+      <div class="stat-content">
+
+        <span class="stat-label">
+          Justificados
+        </span>
+
+        <strong class="stat-value">
+          {{ resumen.justificados }}
+        </strong>
+      </div>
+    </article>
+  </section>
+
+  <!-- ======================================================
+       FILTROS
+  ======================================================= -->
+
+  <section class="filters-card">
+
+    <div class="filter-field context-field">
+
+      <label for="fechaAsistencia">
+        Fecha
+      </label>
+
+      <div class="control-wrapper">
+
+        <i class="fa-regular fa-calendar"></i>
+
+        <input
+          id="fechaAsistencia"
+          type="date"
+
+          [ngModel]="fechaSeleccionada"
+
+          (ngModelChange)="solicitarCambioFecha($event)"
+
+          [max]="fechaHoy"
+
+          [disabled]="
+            cargandoInicial ||
+            cargandoTabla ||
+            guardando
+          "
+        />
+      </div>
+    </div>
+
+    <div class="filter-field context-field">
+
+      <label for="servicioAsistencia">
+        Servicio
+      </label>
+
+      <div class="control-wrapper">
+
+        <i class="fa-solid fa-utensils"></i>
+
+        <select
+          id="servicioAsistencia"
+
+          [ngModel]="servicioSeleccionado"
+
+          (ngModelChange)="solicitarCambioServicio($event)"
+
+          [disabled]="
+            cargandoInicial ||
+            cargandoTabla ||
+            guardando
+          "
+        >
+          <option
+            *ngFor="let servicio of catalogos.servicios"
+            [ngValue]="servicio.valor"
+          >
+            {{ servicio.etiqueta }}
+          </option>
+        </select>
+
+        <i class="fa-solid fa-chevron-down select-arrow"></i>
+      </div>
+    </div>
+
+    <div class="filter-field search-field">
+
+      <label for="buscarBecario">
+        Buscar
+      </label>
+
+      <div class="control-wrapper">
+
+        <i class="fa-solid fa-magnifying-glass"></i>
+
+        <input
+          id="buscarBecario"
+          type="text"
+
+          [ngModel]="buscar"
+
+          (ngModelChange)="alCambiarBusqueda($event)"
+
+          placeholder="Nombre, código o DNI"
+
+          autocomplete="off"
+
+          [disabled]="
+            cargandoInicial ||
+            guardando
+          "
+        />
+      </div>
+    </div>
+
+    <div class="filter-field">
+
+      <label for="escuelaAsistencia">
+        Escuela profesional
+      </label>
+
+      <div class="control-wrapper">
+
+        <i class="fa-solid fa-graduation-cap"></i>
+
+        <select
+          id="escuelaAsistencia"
+
+          [ngModel]="escuelaFiltro"
+
+          (ngModelChange)="alCambiarEscuela($event)"
+
+          [disabled]="
+            cargandoInicial ||
+            guardando
+          "
+        >
+          <option [ngValue]="'todos'">
+            Todas las escuelas
+          </option>
+
+          <option
+            *ngFor="let escuela of catalogos.escuelas"
+            [ngValue]="escuela.id"
+          >
+            {{ escuela.nombre }}
+          </option>
+        </select>
+
+        <i class="fa-solid fa-chevron-down select-arrow"></i>
+      </div>
+    </div>
+
+    <div class="filter-field">
+
+      <label for="estadoAsistencia">
+        Estado
+      </label>
+
+      <div class="control-wrapper">
+
+        <i class="fa-solid fa-filter"></i>
+
+        <select
+          id="estadoAsistencia"
+
+          [ngModel]="estadoFiltro"
+
+          (ngModelChange)="alCambiarEstadoFiltro($event)"
+
+          [disabled]="
+            cargandoInicial ||
+            guardando
+          "
+        >
+          <option
+            *ngFor="let estado of catalogos.estados"
+            [ngValue]="estado.valor"
+          >
+            {{ estado.etiqueta }}
+          </option>
+        </select>
+
+        <i class="fa-solid fa-chevron-down select-arrow"></i>
+      </div>
+    </div>
+
+    <div class="clear-filter-wrapper">
+
+      <button
+        type="button"
+        class="clear-filter-button"
+
+        [disabled]="
+          !hayFiltrosActivos ||
+          cargandoInicial ||
+          guardando
+        "
+
+        (click)="limpiarFiltros()"
+
+        title="Limpiar filtros"
+        aria-label="Limpiar filtros"
+      >
+        <i class="fa-solid fa-rotate-left"></i>
+      </button>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       TABLA
+  ======================================================= -->
+
+  <article class="table-card">
+
+    <!-- CABECERA DE LA TABLA -->
+
+    <div class="table-card-header">
+
+      <div class="table-title">
+
+        <span class="table-title-icon">
+
+          <i class="fa-solid fa-clipboard-check"></i>
+        </span>
+
+        <div>
+          <h2>
+            Registro de la jornada
+          </h2>
+
+          <p>
+            Marca uno o varios becarios y guarda únicamente los cambios pendientes.
+          </p>
+        </div>
+      </div>
+
+      <div class="table-header-summary">
+
+        <div class="progress-summary">
+
+          <div class="progress-copy">
+
+            <span>
+              Avance del registro
+            </span>
+
+            <strong>
+              {{ resumen.porcentajeRegistro }}%
+            </strong>
+          </div>
+
+          <div class="progress-track">
+
+            <span
+              class="progress-value"
+              [style.width.%]="resumen.porcentajeRegistro"
+            ></span>
+          </div>
+        </div>
+
+        <span
+          *ngIf="hayCambios"
+          class="pending-badge"
+        >
+          <span class="pending-dot"></span>
+
+          {{ cantidadCambios }}
+
+          {{
+            cantidadCambios === 1
+              ? 'cambio pendiente'
+              : 'cambios pendientes'
+          }}
+        </span>
+      </div>
+    </div>
+
+    <!-- CARGA INICIAL -->
+
+    <div
+      *ngIf="cargandoInicial"
+      class="table-state"
+    >
+      <span class="main-spinner"></span>
+
+      <strong>
+        Cargando control de asistencia
+      </strong>
+
+      <p>
+        Recuperando los becarios habilitados para la jornada.
+      </p>
+    </div>
+
+    <!-- ERROR -->
+
+    <div
+      *ngIf="
+        !cargandoInicial &&
+        errorCarga
+      "
+      class="table-state"
+    >
+      <span class="state-icon error">
+
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </span>
+
+      <strong>
+        No se pudo cargar la asistencia
+      </strong>
+
+      <p>
+        {{ mensajeErrorCarga }}
+      </p>
+
+      <button
+        type="button"
+        class="secondary-button"
+
+        (click)="reintentarCarga()"
+      >
+        <i class="fa-solid fa-rotate-right"></i>
+
+        Reintentar
+      </button>
+    </div>
+
+    <!-- CONTENIDO -->
+
+    <ng-container
+      *ngIf="
+        !cargandoInicial &&
+        !errorCarga
+      "
+    >
+
+      <div
+        *ngIf="cargandoTabla"
+        class="table-loading-overlay"
+      >
+        <span class="main-spinner"></span>
+
+        <strong>
+          Actualizando jornada...
+        </strong>
+      </div>
+
+      <!-- TABLA CON REGISTROS -->
+
+      <div
+        *ngIf="
+          becariosPaginados.length > 0
+        "
+        class="table-scroll"
+      >
+
+        <table class="attendance-table">
+
+          <colgroup>
+            <col class="column-student" />
+            <col class="column-dni" />
+            <col class="column-school" />
+            <col class="column-cycle" />
+            <col class="column-time" />
+            <col class="column-status" />
+            <col class="column-observation" />
+          </colgroup>
+
+          <thead>
+
+            <tr>
+              <th>
+                Becario
+              </th>
+
+              <th>
+                DNI
+              </th>
+
+              <th>
+                Escuela profesional
+              </th>
+
+              <th class="center-column">
+                Ciclo
+              </th>
+
+              <th>
+                Hora
+              </th>
+
+              <th>
+                Estado de asistencia
+              </th>
+
+              <th class="center-column">
+                Observación
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr
+              *ngFor="
+                let becario of becariosPaginados;
+                trackBy: trackByBecario
+              "
+
+              [class.row-present]="
+                becario.asistencia.estado === 'presente'
+              "
+
+              [class.row-absent]="
+                becario.asistencia.estado === 'ausente'
+              "
+
+              [class.row-justified]="
+                becario.asistencia.estado === 'justificado'
+              "
+
+              [class.row-modified]="
+                estaModificado(becario)
+              "
+            >
+
+              <!-- BECARIO -->
+
+              <td>
+
+                <div class="student-cell">
+
+                  <span class="student-avatar">
+                    {{ becario.iniciales }}
+                  </span>
+
+                  <div class="student-copy">
+
+                    <div class="student-name-row">
+
+                      <strong
+                        [title]="becario.nombreCompleto"
+                      >
+                        {{ becario.nombreCompleto }}
+                      </strong>
+
+                      <span
+                        *ngIf="estaModificado(becario)"
+                        class="row-pending-label"
+                      >
+                        Pendiente
+                      </span>
+                    </div>
+
+                    <span>
+                      {{ becario.codigoUniversitario }}
+                    </span>
+                  </div>
+                </div>
+              </td>
+
+              <!-- DNI -->
+
+              <td class="mono-cell">
+                {{ becario.dni }}
+              </td>
+
+              <!-- ESCUELA -->
+
+              <td>
+
+                <span
+                  class="school-name"
+                  [title]="becario.escuela.nombre"
+                >
+                  {{ becario.escuela.nombre }}
+                </span>
+              </td>
+
+              <!-- CICLO -->
+
+              <td class="center-column">
+
+                <span class="cycle-badge">
+                  {{ obtenerCicloRomano(becario.cicloActual) }}
+                </span>
+              </td>
+
+              <!-- HORA -->
+
+              <td>
+
+                <span
+                  *ngIf="
+                    becario.asistencia.estado === 'presente'
+                  "
+                  class="time-label registered"
+                >
+                  <i class="fa-regular fa-clock"></i>
+
+                  {{ formatearHora(becario.asistencia.hora) }}
+                </span>
+
+                <span
+                  *ngIf="
+                    becario.asistencia.estado === 'sin_marcar'
+                  "
+                  class="time-label pending"
+                >
+                  Pendiente
+                </span>
+
+                <span
+                  *ngIf="
+                    becario.asistencia.estado === 'ausente'
+                  "
+                  class="time-label empty"
+                >
+                  Sin registro
+                </span>
+
+                <span
+                  *ngIf="
+                    becario.asistencia.estado === 'justificado'
+                  "
+                  class="time-label justified"
+                >
+                  Ausencia justificada
+                </span>
+              </td>
+
+              <!-- ESTADO -->
+
+              <td>
+
+                <div
+                  *ngIf="
+                    puedeEditarBecario(becario);
+                    else estadoBloqueado
+                  "
+                  class="attendance-selector"
+                >
+
+                  <button
+                    type="button"
+                    class="selector-option absent"
+
+                    [class.active]="
+                      becario.asistencia.estado === 'ausente'
+                    "
+
+                    [disabled]="guardando"
+
+                    (click)="marcarEstado(becario, 'ausente')"
+                  >
+                    <i class="fa-solid fa-xmark"></i>
+
+                    No asistió
+                  </button>
+
+                  <button
+                    type="button"
+                    class="selector-option present"
+
+                    [class.active]="
+                      becario.asistencia.estado === 'presente'
+                    "
+
+                    [disabled]="guardando"
+
+                    (click)="marcarEstado(becario, 'presente')"
+                  >
+                    <i class="fa-solid fa-check"></i>
+
+                    Asistió
+                  </button>
+                </div>
+
+                <ng-template #estadoBloqueado>
+
+                  <span class="justified-badge">
+
+                    <i class="fa-solid fa-file-circle-check"></i>
+
+                    Justificado
+                  </span>
+                </ng-template>
+              </td>
+
+              <!-- OBSERVACIÓN -->
+
+              <td class="center-column">
+
+                <button
+                  type="button"
+                  class="observation-button"
+
+                  [class.has-observation]="
+                    becario.asistencia.observacion
+                  "
+
+                  (click)="abrirObservacion(becario)"
+                >
+                  <i
+                    [class]="
+                      becario.asistencia.observacion
+                        ? 'fa-solid fa-comment-dots'
+                        : 'fa-regular fa-comment-dots'
+                    "
+                  ></i>
+
+                  {{
+                    becario.asistencia.observacion
+                      ? (
+                          puedeEditarBecario(becario)
+                            ? 'Editar'
+                            : 'Ver'
+                        )
+                      : 'Agregar'
+                  }}
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SIN RESULTADOS -->
+
+      <div
+        *ngIf="
+          becariosPaginados.length === 0
+        "
+        class="table-state"
+      >
+
+        <span class="state-icon">
+
+          <i
+            [class]="
+              becarios.length === 0
+                ? 'fa-solid fa-user-slash'
+                : 'fa-solid fa-magnifying-glass'
+            "
+          ></i>
+        </span>
+
+        <strong>
+          {{
+            becarios.length === 0
+              ? 'No hay becarios programados'
+              : 'No se encontraron coincidencias'
+          }}
+        </strong>
+
+        <p>
+          {{
+            becarios.length === 0
+              ? 'No existen becarios activos habilitados para la fecha y servicio seleccionados.'
+              : 'Prueba con otro nombre, DNI, escuela o estado de asistencia.'
+          }}
+        </p>
+
+        <button
+          *ngIf="hayFiltrosActivos"
+          type="button"
+          class="secondary-button"
+
+          (click)="limpiarFiltros()"
+        >
+          <i class="fa-solid fa-rotate-left"></i>
+
+          Limpiar filtros
+        </button>
+      </div>
+
+      <!-- PIE -->
+
+      <footer class="table-footer">
+
+        <div class="results-information">
+
+          <span>
+            Mostrando
+
+            <strong>
+              {{ desde }}–{{ hasta }}
+            </strong>
+
+            de
+
+            <strong>
+              {{ totalFiltrados }}
+            </strong>
+          </span>
+        </div>
+
+        <nav
+          class="pagination"
+          aria-label="Paginación de asistencia"
+        >
+
+          <button
+            type="button"
+            class="pagination-button arrow"
+
+            [disabled]="
+              pagina <= 1 ||
+              totalPaginas === 0
+            "
+
+            (click)="paginaAnterior()"
+
+            aria-label="Página anterior"
+          >
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+
+          <ng-container
+            *ngFor="let item of itemsPaginacion"
+          >
+
+            <button
+              *ngIf="item.tipo === 'pagina'"
+              type="button"
+              class="pagination-button"
+
+              [class.active]="
+                item.valor === pagina
+              "
+
+              (click)="irPagina(item.valor)"
+            >
+              {{ item.valor }}
+            </button>
+
+            <span
+              *ngIf="item.tipo === 'separador'"
+              class="pagination-separator"
+            >
+              …
+            </span>
+          </ng-container>
+
+          <button
+            type="button"
+            class="pagination-button arrow"
+
+            [disabled]="
+              pagina >= totalPaginas ||
+              totalPaginas === 0
+            "
+
+            (click)="paginaSiguiente()"
+
+            aria-label="Página siguiente"
+          >
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </nav>
+
+        <div class="footer-actions">
+
+          <label class="rows-control">
+
+            <span>
+              Filas:
+            </span>
+
+            <select
+              [ngModel]="limite"
+
+              (ngModelChange)="cambiarLimite($event)"
+
+              [disabled]="guardando"
+            >
+              <option
+                *ngFor="let opcion of limitesDisponibles"
+                [ngValue]="opcion"
+              >
+                {{ opcion }}
+              </option>
+            </select>
+          </label>
+
+          <button
+            type="button"
+            class="discard-button"
+
+            [disabled]="
+              !hayCambios ||
+              guardando
+            "
+
+            (click)="descartarCambios()"
+          >
+            <i class="fa-solid fa-rotate-left"></i>
+
+            Descartar
+          </button>
+
+          <button
+            type="button"
+            class="save-button"
+
+            [disabled]="
+              !hayCambios ||
+              guardando ||
+              cargandoTabla
+            "
+
+            (click)="guardarAsistencia()"
+          >
+
+            <span
+              *ngIf="guardando"
+              class="button-spinner"
+            ></span>
+
+            <i
+              *ngIf="!guardando"
+              class="fa-solid fa-floppy-disk"
+            ></i>
+
+            {{
+              guardando
+                ? 'Guardando...'
+                : (
+                    cantidadCambios === 1
+                      ? 'Guardar 1 cambio'
+                      : 'Guardar ' + cantidadCambios + ' cambios'
+                  )
+            }}
+          </button>
+        </div>
+      </footer>
+    </ng-container>
+  </article>
+
+  <!-- ======================================================
+       MODAL DE OBSERVACIÓN
+  ======================================================= -->
+
+  <div
+    *ngIf="modalObservacionAbierto"
+    class="modal-backdrop"
+
+    (click)="cerrarModalObservacion()"
+  >
+
+    <section
+      class="observation-modal"
+
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloObservacion"
+
+      (click)="$event.stopPropagation()"
+    >
+
+      <header class="modal-header">
+
+        <div class="modal-heading">
+
+          <span class="modal-icon">
+
+            <i class="fa-solid fa-comment-dots"></i>
+          </span>
+
+          <div>
+
+            <h2 id="tituloObservacion">
+              {{
+                observacionSoloLectura
+                  ? 'Observación registrada'
+                  : 'Observación de asistencia'
+              }}
+            </h2>
+
+            <p>
+              {{ nombreBecarioObservacion }}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="modal-close"
+
+          (click)="cerrarModalObservacion()"
+
+          aria-label="Cerrar"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </header>
+
+      <div class="modal-body">
+
+        <label for="observacionAsistencia">
+          Observación
+        </label>
+
+        <textarea
+          id="observacionAsistencia"
+
+          [(ngModel)]="observacionTemporal"
+
+          [readonly]="observacionSoloLectura"
+
+          [maxlength]="maximoObservacion"
+
+          placeholder="Escribe una observación breve sobre el registro de asistencia."
+        ></textarea>
+
+        <div class="textarea-footer">
+
+          <span>
+            Máximo {{ maximoObservacion }} caracteres
+          </span>
+
+          <strong>
+            {{ observacionTemporal.length }}/{{ maximoObservacion }}
+          </strong>
+        </div>
+      </div>
+
+      <footer class="modal-actions">
+
+        <button
+          type="button"
+          class="modal-cancel-button"
+
+          (click)="cerrarModalObservacion()"
+        >
+          {{
+            observacionSoloLectura
+              ? 'Cerrar'
+              : 'Cancelar'
+          }}
+        </button>
+
+        <button
+          *ngIf="!observacionSoloLectura"
+          type="button"
+          class="modal-save-button"
+
+          (click)="guardarObservacion()"
+        >
+          <i class="fa-solid fa-check"></i>
+
+          Aplicar observación
+        </button>
+      </footer>
+    </section>
+  </div>
+</section>

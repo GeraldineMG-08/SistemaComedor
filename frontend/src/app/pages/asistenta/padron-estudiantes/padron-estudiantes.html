@@ -1,0 +1,1586 @@
+<section class="padron-page">
+
+  <!-- ENCABEZADO -->
+
+  <header class="page-header">
+
+    <h1>
+      Padrón de becarios
+    </h1>
+
+    <p>
+      Consulta, seguimiento y gestión documental de los
+      beneficiarios del comedor universitario.
+    </p>
+
+  </header>
+
+  <!-- INDICADORES ESTÁTICOS -->
+
+  <section
+    class="kpi-grid"
+    aria-label="Resumen del padrón">
+
+    <article class="kpi-card">
+
+      <span class="kpi-card__icon">
+
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true">
+
+          <path
+            d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2">
+          </path>
+
+          <circle
+            cx="9"
+            cy="7"
+            r="4">
+          </circle>
+
+          <path
+            d="M22 21v-2a4 4 0 0 0-3-3.87">
+          </path>
+
+          <path
+            d="M16 3.13a4 4 0 0 1 0 7.75">
+          </path>
+
+        </svg>
+
+      </span>
+
+      <div class="kpi-card__content">
+
+        <span class="kpi-card__label">
+          Total de becarios
+        </span>
+
+        <strong>
+          {{ resumen.total }}
+        </strong>
+
+        <small>
+          Beneficiarios registrados
+        </small>
+
+      </div>
+
+    </article>
+
+    <article class="kpi-card">
+
+      <span class="kpi-card__icon">
+
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true">
+
+          <circle
+            cx="12"
+            cy="12"
+            r="9">
+          </circle>
+
+          <path
+            d="m8.5 12 2.3 2.3 4.8-5">
+          </path>
+
+        </svg>
+
+      </span>
+
+      <div class="kpi-card__content">
+
+        <span class="kpi-card__label">
+          Activos
+        </span>
+
+        <strong>
+          {{ resumen.activos }}
+        </strong>
+
+        <small>
+          Beneficio vigente
+        </small>
+
+      </div>
+
+    </article>
+
+    <article class="kpi-card">
+
+      <span class="kpi-card__icon">
+
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true">
+
+          <circle
+            cx="12"
+            cy="12"
+            r="9">
+          </circle>
+
+          <path
+            d="M9 9v6">
+          </path>
+
+          <path
+            d="M15 9v6">
+          </path>
+
+        </svg>
+
+      </span>
+
+      <div class="kpi-card__content">
+
+        <span class="kpi-card__label">
+          Suspendidos
+        </span>
+
+        <strong>
+          {{ resumen.suspendidos }}
+        </strong>
+
+        <small>
+          Suspensión temporal
+        </small>
+
+      </div>
+
+    </article>
+
+    <article class="kpi-card">
+
+      <span class="kpi-card__icon">
+
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true">
+
+          <circle
+            cx="12"
+            cy="12"
+            r="9">
+          </circle>
+
+          <path
+            d="m9 9 6 6">
+          </path>
+
+          <path
+            d="m15 9-6 6">
+          </path>
+
+        </svg>
+
+      </span>
+
+      <div class="kpi-card__content">
+
+        <span class="kpi-card__label">
+          Retirados
+        </span>
+
+        <strong>
+          {{ resumen.retirados }}
+        </strong>
+
+        <small>
+          Beneficio finalizado
+        </small>
+
+      </div>
+
+    </article>
+
+  </section>
+
+  <!-- CONTENIDO PRINCIPAL -->
+
+  <section class="workspace">
+
+    <!-- FILTROS -->
+
+    <section class="filters-card">
+
+      <label class="field search-field">
+
+        <span class="field-label">
+          Buscar por nombre, código o DNI
+        </span>
+
+        <div class="input-shell">
+
+          <svg
+            class="input-icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true">
+
+            <circle
+              cx="11"
+              cy="11"
+              r="7">
+            </circle>
+
+            <path
+              d="m20 20-3.5-3.5">
+            </path>
+
+          </svg>
+
+          <input
+            type="search"
+            [(ngModel)]="buscar"
+            (ngModelChange)="alCambiarBusqueda($event)"
+            placeholder="Buscar becario"
+            autocomplete="off">
+
+          <button
+            *ngIf="buscar"
+            type="button"
+            class="input-clear"
+            title="Limpiar búsqueda"
+            aria-label="Limpiar búsqueda"
+            (click)="buscar = ''; alCambiarBusqueda('')">
+
+            ×
+
+          </button>
+
+        </div>
+
+      </label>
+
+      <label class="field">
+
+        <span class="field-label">
+          Estado
+        </span>
+
+        <select
+          [(ngModel)]="estado"
+          (ngModelChange)="aplicarFiltros()">
+
+          <option value="todos">
+            Todos
+          </option>
+
+          <option value="activo">
+            Activo
+          </option>
+
+          <option value="suspendido">
+            Suspendido
+          </option>
+
+          <option value="retirado">
+            Retirado
+          </option>
+
+        </select>
+
+      </label>
+
+      <label class="field school-filter">
+
+        <span class="field-label">
+          Escuela profesional
+        </span>
+
+        <select
+          [(ngModel)]="escuela"
+          (ngModelChange)="aplicarFiltros()">
+
+          <option [ngValue]="'todos'">
+            Todas
+          </option>
+
+          <option
+            *ngFor="let item of escuelas"
+            [ngValue]="item.id">
+
+            {{ item.nombre }}
+
+          </option>
+
+        </select>
+
+      </label>
+
+      <label class="field">
+
+        <span class="field-label">
+          Servicio
+        </span>
+
+        <select
+          [(ngModel)]="servicio"
+          (ngModelChange)="aplicarFiltros()">
+
+          <option value="todos">
+            Todos
+          </option>
+
+          <option value="desayuno">
+            Desayuno
+          </option>
+
+          <option value="almuerzo">
+            Almuerzo
+          </option>
+
+          <option value="ambos">
+            Desayuno y almuerzo
+          </option>
+
+        </select>
+
+      </label>
+
+      <button
+        type="button"
+        class="clear-btn"
+        [disabled]="!hayFiltrosActivos"
+        (click)="limpiarFiltros()">
+
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true">
+
+          <path
+            d="M3 12a9 9 0 1 0 3-6.7L3 8">
+          </path>
+
+          <path
+            d="M3 3v5h5">
+          </path>
+
+        </svg>
+
+        <span>
+          Limpiar filtros
+        </span>
+
+      </button>
+
+    </section>
+
+    <!-- TABLA -->
+
+    <section class="table-card">
+
+      <div
+        class="table-loading-line"
+        [class.table-loading-line--visible]="cargandoTabla">
+      </div>
+
+      <!-- CARGA INICIAL -->
+
+      <div
+        *ngIf="cargandoInicial"
+        class="table-state">
+
+        <span class="table-spinner">
+        </span>
+
+        <span>
+          Cargando becarios...
+        </span>
+
+      </div>
+
+      <!-- ERROR -->
+
+      <div
+        *ngIf="
+          !cargandoInicial &&
+          errorCarga
+        "
+        class="empty-state">
+
+        <span class="empty-state__icon">
+
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true">
+
+            <circle
+              cx="12"
+              cy="12"
+              r="9">
+            </circle>
+
+            <path
+              d="M12 8v5">
+            </path>
+
+            <path
+              d="M12 17h.01">
+            </path>
+
+          </svg>
+
+        </span>
+
+        <strong>
+          No fue posible cargar el padrón
+        </strong>
+
+        <p>
+          Verifica la conexión con el servidor e intenta nuevamente.
+        </p>
+
+        <button
+          type="button"
+          (click)="reintentarCarga()">
+
+          Reintentar
+
+        </button>
+
+      </div>
+
+      <!-- TABLA DE REGISTROS -->
+
+      <div
+        *ngIf="
+          !cargandoInicial &&
+          !errorCarga
+        "
+        class="table-scroll">
+
+        <table class="becarios-table">
+
+          <thead>
+
+            <tr>
+
+              <th class="column-student">
+
+                <button
+                  type="button"
+                  class="sort-button"
+                  (click)="cambiarOrden('nombre')">
+
+                  Becario
+
+                  <span>
+                    {{ getIndicadorOrden('nombre') }}
+                  </span>
+
+                </button>
+
+              </th>
+
+              <th class="column-dni">
+                DNI
+              </th>
+
+              <th class="column-school">
+
+                <button
+                  type="button"
+                  class="sort-button"
+                  (click)="cambiarOrden('escuela')">
+
+                  Escuela profesional
+
+                  <span>
+                    {{ getIndicadorOrden('escuela') }}
+                  </span>
+
+                </button>
+
+              </th>
+
+              <th class="column-cycle">
+
+                <button
+                  type="button"
+                  class="sort-button"
+                  (click)="cambiarOrden('ciclo')">
+
+                  Ciclo
+
+                  <span>
+                    {{ getIndicadorOrden('ciclo') }}
+                  </span>
+
+                </button>
+
+              </th>
+
+              <th class="column-services">
+                Servicios
+              </th>
+
+              <th class="column-status">
+
+                <button
+                  type="button"
+                  class="sort-button"
+                  (click)="cambiarOrden('estado')">
+
+                  Estado
+
+                  <span>
+                    {{ getIndicadorOrden('estado') }}
+                  </span>
+
+                </button>
+
+              </th>
+
+              <th class="column-action">
+                Acción
+              </th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            <tr
+              *ngFor="
+                let becario of becarios;
+                trackBy: trackByBecario
+              "
+              [class.selected-row]="
+                becarioSeleccionado?.idBecario ===
+                becario.idBecario
+              ">
+
+              <td class="column-student">
+
+                <div class="student-cell">
+
+                  <span class="student-avatar">
+                    {{ becario.iniciales }}
+                  </span>
+
+                  <div class="student-info">
+
+                    <strong
+                      [title]="becario.nombreCompleto">
+
+                      {{ becario.nombreCompleto }}
+
+                    </strong>
+
+                    <small>
+                      {{ becario.codigoUniversitario }}
+                    </small>
+
+                  </div>
+
+                </div>
+
+              </td>
+
+              <td class="column-dni">
+
+                <span class="mono">
+                  {{ becario.dni }}
+                </span>
+
+              </td>
+
+              <td class="column-school">
+
+                <span
+                  class="school-name"
+                  [title]="becario.escuela.nombre">
+
+                  {{ becario.escuela.nombre }}
+
+                </span>
+
+              </td>
+
+              <td class="column-cycle">
+
+                <span class="cycle-value">
+
+                  {{
+                    obtenerCicloRomano(
+                      becario.cicloActual
+                    )
+                  }}
+
+                </span>
+
+              </td>
+
+              <td class="column-services">
+
+                <div class="service-list">
+
+                  <span
+                    *ngIf="becario.servicios.desayuno"
+                    class="service-tag">
+
+                    Desayuno
+
+                  </span>
+
+                  <span
+                    *ngIf="becario.servicios.almuerzo"
+                    class="service-tag">
+
+                    Almuerzo
+
+                  </span>
+
+                  <span
+                    *ngIf="
+                      !becario.servicios.desayuno &&
+                      !becario.servicios.almuerzo
+                    "
+                    class="service-tag service-tag--empty">
+
+                    Sin servicio
+
+                  </span>
+
+                </div>
+
+              </td>
+
+              <td class="column-status">
+
+                <span
+                  class="status-pill"
+                  [ngClass]="
+                    'status-pill--' +
+                    becario.estado
+                  ">
+
+                  <span class="status-dot">
+                  </span>
+
+                  {{ becario.estadoEtiqueta }}
+
+                </span>
+
+              </td>
+
+              <td class="column-action">
+
+                <button
+                  type="button"
+                  class="view-btn"
+                  (click)="abrirDetalle(becario)">
+
+                  Ver
+
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true">
+
+                    <path
+                      d="m9 18 6-6-6-6">
+                    </path>
+
+                  </svg>
+
+                </button>
+
+              </td>
+
+            </tr>
+
+            <tr *ngIf="becarios.length === 0">
+
+              <td colspan="7">
+
+                <div class="empty-state empty-state--table">
+
+                  <span class="empty-state__icon">
+
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true">
+
+                      <circle
+                        cx="11"
+                        cy="11"
+                        r="7">
+                      </circle>
+
+                      <path
+                        d="m20 20-3.5-3.5">
+                      </path>
+
+                      <path
+                        d="M8 11h6">
+                      </path>
+
+                    </svg>
+
+                  </span>
+
+                  <strong>
+                    No se encontraron becarios
+                  </strong>
+
+                  <p>
+                    Modifica la búsqueda o limpia los filtros aplicados.
+                  </p>
+
+                  <button
+                    *ngIf="hayFiltrosActivos"
+                    type="button"
+                    (click)="limpiarFiltros()">
+
+                    Limpiar filtros
+
+                  </button>
+
+                </div>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- PAGINACIÓN -->
+
+      <footer
+        *ngIf="
+          !cargandoInicial &&
+          !errorCarga
+        "
+        class="table-footer">
+
+        <span class="table-summary">
+
+          Mostrando
+
+          <strong>
+            {{ paginacion.desde }}–{{ paginacion.hasta }}
+          </strong>
+
+          de
+
+          <strong>
+            {{ paginacion.totalRegistros }}
+          </strong>
+
+          becarios
+
+        </span>
+
+        <nav
+          class="pagination"
+          aria-label="Paginación del padrón">
+
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="!paginacion.tieneAnterior"
+            aria-label="Página anterior"
+            (click)="paginaAnterior()">
+
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true">
+
+              <path
+                d="m15 18-6-6 6-6">
+              </path>
+
+            </svg>
+
+          </button>
+
+          <ng-container
+            *ngFor="let item of itemsPaginacion">
+
+            <button
+              *ngIf="item.tipo === 'pagina'"
+              type="button"
+              class="page-btn"
+              [class.active]="item.valor === pagina"
+              (click)="irPagina(item.valor)">
+
+              {{ item.valor }}
+
+            </button>
+
+            <span
+              *ngIf="item.tipo === 'separador'"
+              class="page-separator">
+
+              …
+
+            </span>
+
+          </ng-container>
+
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="!paginacion.tieneSiguiente"
+            aria-label="Página siguiente"
+            (click)="paginaSiguiente()">
+
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true">
+
+              <path
+                d="m9 18 6-6-6-6">
+              </path>
+
+            </svg>
+
+          </button>
+
+        </nav>
+
+        <label class="page-size">
+
+          <span>
+            Registros por página:
+          </span>
+
+          <select
+            [(ngModel)]="limite"
+            (ngModelChange)="cambiarLimite($event)">
+
+            <option
+              *ngFor="let item of limitesDisponibles"
+              [ngValue]="item">
+
+              {{ item }}
+
+            </option>
+
+          </select>
+
+        </label>
+
+      </footer>
+
+    </section>
+
+  </section>
+
+</section>
+
+<!-- MODAL DE DETALLE -->
+
+<div
+  *ngIf="modalAbierto"
+  class="modal-backdrop"
+  (mousedown)="cerrarModal()">
+
+  <section
+    class="detail-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalBecarioTitulo"
+    (mousedown)="$event.stopPropagation()">
+
+    <!-- CABECERA -->
+
+    <header class="detail-modal__header">
+
+      <div class="modal-student">
+
+        <span class="modal-avatar">
+
+          {{
+            becarioSeleccionado?.iniciales ||
+            'BE'
+          }}
+
+        </span>
+
+        <div>
+
+          <h2 id="modalBecarioTitulo">
+
+            {{
+              becarioSeleccionado?.nombreCompleto ||
+              'Cargando información…'
+            }}
+
+          </h2>
+
+          <p>
+            {{
+              becarioSeleccionado?.codigoUniversitario ||
+              'Consultando código universitario'
+            }}
+          </p>
+
+        </div>
+
+      </div>
+
+      <div class="modal-header-actions">
+
+        <span
+          *ngIf="becarioSeleccionado"
+          class="status-pill status-pill--modal"
+          [ngClass]="
+            'status-pill--' +
+            becarioSeleccionado.estado
+          ">
+
+          <span class="status-dot">
+          </span>
+
+          {{ becarioSeleccionado.estadoEtiqueta }}
+
+        </span>
+
+        <button
+          type="button"
+          class="modal-close"
+          [disabled]="subiendoFicha"
+          aria-label="Cerrar"
+          (click)="cerrarModal()">
+
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true">
+
+            <path
+              d="m6 6 12 12">
+            </path>
+
+            <path
+              d="m18 6-12 12">
+            </path>
+
+          </svg>
+
+        </button>
+
+      </div>
+
+    </header>
+
+    <!-- CUERPO -->
+
+    <div class="detail-modal__body">
+
+      <!-- PDF A LA IZQUIERDA -->
+
+      <section class="pdf-panel">
+
+        <div class="pdf-content">
+
+          <div
+            *ngIf="
+              cargandoPdf ||
+              cargandoDetalle
+            "
+            class="document-loader">
+
+            <span class="document-spinner">
+            </span>
+
+            <strong>
+              Preparando documento...
+            </strong>
+
+            <p>
+              Recuperando la ficha socioeconómica.
+            </p>
+
+          </div>
+
+          <iframe
+            *ngIf="
+              !cargandoPdf &&
+              !cargandoDetalle &&
+              pdfUrlSegura
+            "
+            class="pdf-viewer"
+            [src]="pdfUrlSegura"
+            title="Ficha socioeconómica">
+          </iframe>
+
+          <div
+            *ngIf="
+              !cargandoPdf &&
+              !cargandoDetalle &&
+              errorPdf
+            "
+            class="document-message">
+
+            <span class="empty-state__icon">
+
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true">
+
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="9">
+                </circle>
+
+                <path
+                  d="M12 8v5">
+                </path>
+
+                <path
+                  d="M12 17h.01">
+                </path>
+
+              </svg>
+
+            </span>
+
+            <strong>
+              No se pudo visualizar el documento
+            </strong>
+
+            <p>
+              Puedes intentar descargarlo o volver a abrir el becario.
+            </p>
+
+          </div>
+
+          <div
+            *ngIf="
+              !cargandoPdf &&
+              !cargandoDetalle &&
+              !pdfUrlSegura &&
+              !errorPdf
+            "
+            class="document-dropzone"
+            [class.document-dropzone--dragging]="
+              arrastrandoArchivo
+            "
+            (dragover)="alArrastrarSobre($event)"
+            (dragleave)="alSalirArrastre($event)"
+            (drop)="alSoltarArchivo($event)"
+            (click)="inputFicha.click()">
+
+            <span class="dropzone-icon">
+
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true">
+
+                <path
+                  d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z">
+                </path>
+
+                <path
+                  d="M14 2v6h6">
+                </path>
+
+                <path
+                  d="M12 18v-6">
+                </path>
+
+                <path
+                  d="m9 15 3-3 3 3">
+                </path>
+
+              </svg>
+
+            </span>
+
+            <strong>
+              Ficha socioeconómica no registrada
+            </strong>
+
+            <p>
+              Arrastra el documento aquí o selecciónalo desde tu equipo.
+            </p>
+
+            <span class="select-file-label">
+              Seleccionar PDF
+            </span>
+
+            <small>
+              Formato PDF · Tamaño máximo 3 MB
+            </small>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- INFORMACIÓN A LA DERECHA -->
+
+      <aside class="student-detail">
+
+        <div
+          *ngIf="cargandoDetalle"
+          class="detail-loading">
+
+          <span class="document-spinner">
+          </span>
+
+          <p>
+            Cargando información del becario...
+          </p>
+
+        </div>
+
+        <ng-container
+          *ngIf="
+            !cargandoDetalle &&
+            becarioSeleccionado
+          ">
+
+          <section class="detail-section">
+
+            <header>
+              <h3>
+                Identificación
+              </h3>
+
+              <p>
+                Datos personales del estudiante.
+              </p>
+            </header>
+
+            <div class="detail-grid">
+
+              <div>
+
+                <span>
+                  DNI
+                </span>
+
+                <strong>
+                  {{ becarioSeleccionado.dni }}
+                </strong>
+
+              </div>
+
+              <div>
+
+                <span>
+                  Código universitario
+                </span>
+
+                <strong>
+                  {{
+                    becarioSeleccionado.codigoUniversitario
+                  }}
+                </strong>
+
+              </div>
+
+              <div>
+
+                <span>
+                  Código de becario
+                </span>
+
+                <strong>
+                  {{
+                    becarioSeleccionado.codigoBecario
+                  }}
+                </strong>
+
+              </div>
+
+              <div>
+
+                <span>
+                  Sexo
+                </span>
+
+                <strong>
+                  {{
+                    obtenerSexo(
+                      becarioSeleccionado.sexo
+                    )
+                  }}
+                </strong>
+
+              </div>
+
+            </div>
+
+          </section>
+
+          <section class="detail-section">
+
+            <header>
+              <h3>
+                Información académica
+              </h3>
+
+              <p>
+                Información universitaria vigente.
+              </p>
+            </header>
+
+            <div class="detail-list">
+
+              <div>
+
+                <span>
+                  Facultad
+                </span>
+
+                <strong>
+                  {{
+                    becarioSeleccionado.facultad.nombre
+                  }}
+                </strong>
+
+              </div>
+
+              <div>
+
+                <span>
+                  Escuela profesional
+                </span>
+
+                <strong>
+                  {{
+                    becarioSeleccionado.escuela.nombre
+                  }}
+                </strong>
+
+              </div>
+
+              <div>
+
+                <span>
+                  Ciclo actual
+                </span>
+
+                <strong>
+
+                  {{
+                    obtenerCicloRomano(
+                      becarioSeleccionado.cicloActual
+                    )
+                  }}
+
+                  ciclo
+
+                </strong>
+
+              </div>
+
+              <div>
+
+                <span>
+                  Promedio ponderado
+                </span>
+
+                <strong>
+                  {{
+                    formatearPromedio(
+                      becarioSeleccionado
+                        .promedioPonderado
+                    )
+                  }}
+                </strong>
+
+              </div>
+
+            </div>
+
+          </section>
+
+          <section class="detail-section">
+
+            <header>
+              <h3>
+                Beneficio del comedor
+              </h3>
+
+              <p>
+                Servicios y vigencia del beneficio.
+              </p>
+            </header>
+
+            <div class="benefit-grid">
+
+              <div
+                [class.active]="
+                  becarioSeleccionado
+                    .servicios.desayuno
+                ">
+
+                <span>
+                  Desayuno
+                </span>
+
+                <strong>
+
+                  {{
+                    becarioSeleccionado
+                      .servicios.desayuno
+                      ? 'Asignado'
+                      : 'No asignado'
+                  }}
+
+                </strong>
+
+              </div>
+
+              <div
+                [class.active]="
+                  becarioSeleccionado
+                    .servicios.almuerzo
+                ">
+
+                <span>
+                  Almuerzo
+                </span>
+
+                <strong>
+
+                  {{
+                    becarioSeleccionado
+                      .servicios.almuerzo
+                      ? 'Asignado'
+                      : 'No asignado'
+                  }}
+
+                </strong>
+
+              </div>
+
+            </div>
+
+            <div class="detail-list">
+
+              <div>
+
+                <span>
+                  Inicio del beneficio
+                </span>
+
+                <strong>
+                  {{
+                    formatearFecha(
+                      becarioSeleccionado.fechaInicio
+                    )
+                  }}
+                </strong>
+
+              </div>
+
+              <div>
+
+                <span>
+                  Fin del beneficio
+                </span>
+
+                <strong>
+                  {{
+                    formatearFecha(
+                      becarioSeleccionado.fechaFin
+                    )
+                  }}
+                </strong>
+
+              </div>
+
+              <div
+                *ngIf="
+                  becarioSeleccionado.estado ===
+                  'retirado'
+                ">
+
+                <span>
+                  Fecha de retiro
+                </span>
+
+                <strong>
+                  {{
+                    formatearFecha(
+                      becarioSeleccionado.fechaRetiro
+                    )
+                  }}
+                </strong>
+
+              </div>
+
+            </div>
+
+          </section>
+
+        </ng-container>
+
+      </aside>
+
+    </div>
+
+    <label
+      *ngIf="archivoSeleccionado"
+      class="upload-observation-bar">
+
+      <span>
+        Observación del registro
+        <small>
+          Opcional
+        </small>
+      </span>
+
+      <textarea
+        [(ngModel)]="observacionesFicha"
+        maxlength="500"
+        rows="2"
+        placeholder="Añade una observación breve">
+      </textarea>
+
+      <small>
+        {{ observacionesFicha.length }}/500
+      </small>
+
+    </label>
+
+    <!-- PIE DEL MODAL -->
+
+    <footer class="detail-modal__footer">
+
+      <input
+        #inputFicha
+        type="file"
+        accept=".pdf,application/pdf"
+        hidden
+        (change)="seleccionarArchivo($event)">
+
+      <div class="footer-group">
+
+        <button
+          *ngIf="!archivoSeleccionado"
+          type="button"
+          class="button button--secondary"
+          [disabled]="
+            cargandoDetalle ||
+            subiendoFicha
+          "
+          (click)="inputFicha.click()">
+
+          {{
+            becarioSeleccionado
+              ?.fichaSocioeconomica
+              ?.registrada
+              ? 'Reemplazar ficha'
+              : 'Seleccionar ficha'
+          }}
+
+        </button>
+
+        <button
+          *ngIf="archivoSeleccionado"
+          type="button"
+          class="button button--ghost"
+          [disabled]="subiendoFicha"
+          (click)="cancelarArchivoSeleccionado()">
+
+          Cancelar selección
+
+        </button>
+
+      </div>
+
+      <div class="footer-group">
+
+        <button
+          *ngIf="
+            !archivoSeleccionado &&
+            becarioSeleccionado
+              ?.fichaSocioeconomica
+              ?.registrada
+          "
+          type="button"
+          class="button button--secondary"
+          (click)="abrirPdfEnOtraPestana()">
+
+          Abrir PDF
+
+        </button>
+
+        <button
+          *ngIf="
+            !archivoSeleccionado &&
+            becarioSeleccionado
+              ?.fichaSocioeconomica
+              ?.registrada
+          "
+          type="button"
+          class="button button--secondary"
+          (click)="descargarFicha()">
+
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true">
+
+            <path
+              d="M12 3v12">
+            </path>
+
+            <path
+              d="m7 10 5 5 5-5">
+            </path>
+
+            <path
+              d="M5 21h14">
+            </path>
+
+          </svg>
+
+          Descargar PDF
+
+        </button>
+
+        <button
+          *ngIf="archivoSeleccionado"
+          type="button"
+          class="button button--primary"
+          [disabled]="subiendoFicha"
+          (click)="subirFicha()">
+
+          {{
+            subiendoFicha
+              ? 'Procesando...'
+              : (
+                  becarioSeleccionado
+                    ?.fichaSocioeconomica
+                    ?.registrada
+                    ? 'Reemplazar ficha'
+                    : 'Subir ficha'
+                )
+          }}
+
+        </button>
+
+        <button
+          type="button"
+          class="button button--ghost"
+          [disabled]="subiendoFicha"
+          (click)="cerrarModal()">
+
+          Cerrar
+
+        </button>
+
+      </div>
+
+    </footer>
+
+  </section>
+
+</div>

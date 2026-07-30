@@ -1,0 +1,503 @@
+// Variables de Color y Temas
+$bg-card: #ffffff;
+$text-main: #1f2937;
+$text-muted: #6b7280;
+$border-color: #e5e7eb;
+
+$desayuno-color: #d97706;
+$desayuno-bg: #fef3c7;
+
+$almuerzo-color: #059669;
+$almuerzo-bg: #d1fae5;
+
+$cena-color: #4f46e5;
+$cena-bg: #e0e7ff;
+
+$primary-color: #2563eb;
+
+.menu-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+// NAVEGADOR DE FECHAS
+.date-navigator {
+  background-color: $bg-card;
+  border: 1px solid $border-color;
+  border-radius: 1rem;
+  padding: 1rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+
+  @media (max-width: 640px) {
+    flex-direction: column;
+  }
+
+  .btn-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid $border-color;
+    border-radius: 0.5rem;
+    background-color: #ffffff;
+    color: #374151;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: #f9fafb;
+      border-color: #d1d5db;
+      transform: translateY(-1px);
+    }
+  }
+
+  .date-info {
+    text-align: center;
+
+    .date-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: $text-main;
+      text-transform: capitalize;
+      margin: 0;
+    }
+
+    .btn-today {
+      background: none;
+      border: none;
+      color: #2563eb;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.25rem;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+// RESUMEN NUTRICIONAL
+.nutrition-summary {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+
+  .stat-pill {
+    background-color: #ffffff;
+    border: 1px solid $border-color;
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    font-size: 0.875rem;
+    color: $text-muted;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+
+    strong {
+      color: $text-main;
+    }
+
+    .icon-kcal {
+      color: #f59e0b;
+    }
+
+    .icon-servicios {
+      color: #10b981;
+    }
+  }
+}
+
+// ESTADOS GENERALES (CARGA / VACÍO / ERROR)
+.loading-state, .empty-menu-container, .error-banner {
+  background-color: $bg-card;
+  border-radius: 1rem;
+  border: 1px solid $border-color;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.loading-state {
+  color: $text-muted;
+  .spinner-icon {
+    font-size: 2rem;
+    color: #3b82f6;
+    margin-bottom: 0.75rem;
+  }
+}
+
+.empty-menu-container {
+  .empty-icon-wrapper {
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background-color: #f3f4f6;
+    color: #9ca3af;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    font-size: 1.5rem;
+  }
+
+  h3 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: $text-main;
+    margin: 0 0 0.5rem;
+  }
+
+  p {
+    color: $text-muted;
+    font-size: 0.875rem;
+    margin: 0;
+  }
+}
+
+.error-banner {
+  border-color: #fca5a5;
+  background-color: #fef2f2;
+  color: #991b1b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+// GRILLA DE MENÚS
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// TARJETAS DE SERVICIO
+.menu-card {
+  background-color: $bg-card;
+  border-radius: 1rem;
+  border: 1px solid $border-color;
+  overflow: hidden;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  }
+
+  &.inactive {
+    opacity: 0.6;
+    filter: grayscale(0.5);
+
+    &:hover {
+      transform: none;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+  }
+
+  .card-header {
+    padding: 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid $border-color;
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+
+      .header-icon {
+        font-size: 1.25rem;
+      }
+
+      h3 {
+        font-size: 1.125rem;
+        font-weight: 700;
+        margin: 0;
+      }
+    }
+
+    .kcal-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.25rem 0.6rem;
+      border-radius: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+  }
+
+  .card-body {
+    padding: 1.25rem;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  // MODIFICADORES DE TEMA
+  &.card-desayuno {
+    .card-header {
+      background-color: $desayuno-bg;
+      .header-icon, h3 { color: $desayuno-color; }
+      .kcal-badge { background-color: #ffffff; color: $desayuno-color; }
+    }
+  }
+
+  &.card-almuerzo {
+    .card-header {
+      background-color: $almuerzo-bg;
+      .header-icon, h3 { color: $almuerzo-color; }
+      .kcal-badge { background-color: #ffffff; color: $almuerzo-color; }
+    }
+  }
+
+  &.card-cena {
+    .card-header {
+      background-color: $cena-bg;
+      .header-icon, h3 { color: $cena-color; }
+      .kcal-badge { background-color: #ffffff; color: $cena-color; }
+    }
+  }
+}
+
+// ELEMENTO INDIVIDUAL DEL MENÚ
+.menu-item {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px dashed #f3f4f6;
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .item-type {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #9ca3af;
+    letter-spacing: 0.05em;
+  }
+
+  .item-name {
+    font-size: 0.925rem;
+    font-weight: 600;
+    color: $text-main;
+    margin: 0.15rem 0 0;
+  }
+
+  .item-kcal {
+    font-size: 0.75rem;
+    color: $text-muted;
+    margin-top: 0.1rem;
+  }
+}
+
+// SIN SERVICIO
+.no-service-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: #9ca3af;
+
+  i {
+    font-size: 1.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    font-size: 0.875rem;
+    margin: 0;
+  }
+}
+
+// ANIMACIONES FLUIDAS
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// SEGMENTED CONTROL (VISTAS)
+.view-switcher {
+  display: flex;
+  background-color: #f3f4f6;
+  padding: 0.25rem;
+  border-radius: 0.75rem;
+  gap: 0.25rem;
+
+  .btn-switch {
+    border: none;
+    background: transparent;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $text-muted;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    &:hover { color: $text-main; }
+    &.active {
+      background-color: #ffffff;
+      color: $primary-color;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+  }
+}
+
+// VISTA SEMANAL
+.weekly-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+
+  .weekly-card {
+    background: #fff;
+    border: 1px solid $border-color;
+    border-radius: 1rem;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 15px rgba(0,0,0,0.06);
+      border-color: #bfdbfe;
+    }
+
+    .weekly-card-header {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid $border-color;
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.75rem;
+
+      .weekly-date { font-weight: 700; color: $text-main; text-transform: capitalize; }
+      .weekly-kcal { font-size: 0.75rem; font-weight: 700; color: #f59e0b; }
+    }
+
+    .weekly-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      .service-preview {
+        font-size: 0.8rem;
+        strong { display: block; font-size: 0.75rem; color: $text-muted; }
+        p { margin: 0; font-weight: 500; color: $text-main; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      }
+    }
+
+    .weekly-card-footer {
+      margin-top: 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: $primary-color;
+      text-align: right;
+    }
+  }
+}
+
+// CALENDARIO MENSUAL
+.calendar-container {
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: 1rem;
+  padding: 1.25rem;
+
+  .calendar-header-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: $text-muted;
+    margin-bottom: 0.75rem;
+  }
+
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.5rem;
+
+    .calendar-day-cell {
+      aspect-ratio: 1;
+      border: 1px solid $border-color;
+      border-radius: 0.5rem;
+      padding: 0.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.2s;
+
+      .day-number { font-size: 0.85rem; font-weight: 600; color: $text-main; }
+
+      &.other-month { opacity: 0.3; cursor: default; }
+      &.is-today { border-color: $primary-color; background-color: #eff6ff; }
+      &.has-menu {
+        background-color: #f0fdf4;
+        border-color: #bbf7d0;
+
+        &:hover {
+          background-color: #dcfce7;
+          transform: scale(1.03);
+        }
+      }
+
+      .menu-indicator {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        .dot { width: 6px; height: 6px; border-radius: 50%; background-color: #10b981; }
+        .serv-count { font-size: 0.65rem; color: #047857; font-weight: 600; }
+      }
+    }
+  }
+}

@@ -1,0 +1,255 @@
+<div class="dashboard-container">
+  
+  <!-- SKELETON / LOADING STATE -->
+  @if (loading()) {
+    <div class="loading-wrapper">
+      <div class="spinner">
+        <i class="fa-solid fa-circle-notch fa-spin text-3xl"></i>
+      </div>
+      <p>Cargando tu panel de becario...</p>
+    </div>
+  } 
+
+  <!-- ERROR ALERT -->
+  @else if (error()) {
+    <div class="alert-banner alert-error">
+      <div class="alert-icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <div class="alert-content">
+        <h4>Atención</h4>
+        <p>{{ error() }}</p>
+      </div>
+    </div>
+  }
+
+  <!-- MAIN CONTENT -->
+  @else if (data(); as dashboard) {
+
+    <!-- BANNER HERO PRINCIPAL -->
+    <section class="hero-banner animate-fade-in">
+      <div class="hero-bg-decoration"></div>
+      
+      <div class="hero-content">
+        <div class="user-greeting">
+          <span class="badge-subtle">
+            <i class="fa-solid fa-graduation-cap"></i> Panel del Becario
+          </span>
+          <h1>
+            Hola, {{ dashboard.becario.nombres }} 
+            <i class="fa-solid fa-hand-wave icon-wave"></i>
+          </h1>
+          <p>Bienvenido al Sistema de Comedor Universitario. Aquí tienes el resumen de tu actividad académica alimentaria.</p>
+        </div>
+
+
+      </div>
+    </section>
+
+    <!-- ALERTA DE RIESGO DE PERMANENCIA (SOLO SI ES CRÍTICO) -->
+    @if (dashboard.riesgo.critico) {
+      <div class="alert-banner alert-warning animate-bounce-subtle">
+        <div class="alert-icon">
+          <i class="fa-solid fa-bell-exclamation"></i>
+        </div>
+        <div class="alert-content">
+          <h4>Alerta de Permanencia</h4>
+          <p>{{ dashboard.riesgo.mensaje }}</p>
+        </div>
+        <a routerLink="/becario/justificar-falta" class="btn-action">
+          <i class="fa-solid fa-file-signature"></i> Justificar Faltas
+        </a>
+      </div>
+    }
+
+    <!-- GRID DE TARJETAS DE ESTADÍSTICA -->
+    <section class="stats-grid">
+      
+      <!-- CARD 1: ASISTENCIA -->
+      <div class="stat-card animate-card" style="--delay: 1">
+        <div class="card-header">
+          <div>
+            <span class="card-title">ASISTENCIA (MES)</span>
+            <h2 class="stat-value">{{ dashboard.statsMes.presentes }}</h2>
+          </div>
+          <div class="icon-avatar icon-success">
+            <i class="fa-solid fa-check-to-slot"></i>
+          </div>
+        </div>
+        <div class="card-footer">
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" [style.width.%]="dashboard.statsMes.tasaAsistencia"></div>
+          </div>
+          <p class="foot-text">
+            Tasa de cumplimiento: <strong>{{ dashboard.statsMes.tasaAsistencia }}%</strong>
+          </p>
+        </div>
+      </div>
+
+      <!-- CARD 2: FALTAS -->
+      <div class="stat-card animate-card" style="--delay: 2">
+        <div class="card-header">
+          <div>
+            <span class="card-title">FALTAS INJUSTIFICADAS</span>
+            <h2 class="stat-value" [class.text-danger]="dashboard.statsMes.faltas > 0">
+              {{ dashboard.statsMes.faltas }}
+            </h2>
+          </div>
+          <div class="icon-avatar" [ngClass]="dashboard.statsMes.faltas > 0 ? 'icon-danger' : 'icon-muted'">
+            <i class="fa-solid fa-circle-exclamation"></i>
+          </div>
+        </div>
+        <div class="card-footer">
+          @if (dashboard.statsMes.faltas > 0) {
+            <p class="foot-text text-danger font-semibold">
+              <i class="fa-solid fa-triangle-exclamation"></i> Tienes faltas pendientes.
+              <a routerLink="/becario/justificar-falta" class="link-action">Justificar</a>
+            </p>
+          } @else {
+            <p class="foot-text text-success font-semibold">
+              <i class="fa-solid fa-shield-check"></i> ¡Excelente cumplimiento!
+            </p>
+          }
+        </div>
+      </div>
+
+      <!-- CARD 3: MENÚ DEL DÍA -->
+      <div class="stat-card animate-card" style="--delay: 3">
+        <div class="card-header border-bottom">
+          <div>
+            <span class="card-title text-primary">MENÚ DEL DÍA</span>
+            <p class="subtitle">{{ dashboard.menuHoy.fecha || 'Hoy' }}</p>
+          </div>
+          <div class="icon-avatar icon-warning">
+            <i class="fa-solid fa-utensils"></i>
+          </div>
+        </div>
+
+        <div class="menu-body custom-scroll">
+          @if (dashboard.menuHoy.existe) {
+            
+            <!-- Desayuno -->
+            @if (dashboard.menuHoy.desayuno.length > 0) {
+              <div class="menu-item-group">
+                <i class="fa-solid fa-mug-hot icon-meal text-amber"></i>
+                <div>
+                  <span class="meal-label">DESAYUNO</span>
+                  <p class="meal-desc">
+                    @for (item of dashboard.menuHoy.desayuno; track item.nombre; let last = $last) {
+                      <span>{{ item.nombre }}{{ !last ? ' + ' : '' }}</span>
+                    }
+                  </p>
+                </div>
+              </div>
+            }
+
+            <!-- Almuerzo -->
+            @if (dashboard.menuHoy.almuerzo.length > 0) {
+              <div class="menu-item-group">
+                <i class="fa-solid fa-bowl-food icon-meal text-blue"></i>
+                <div>
+                  <span class="meal-label">ALMUERZO</span>
+                  <ul class="meal-list">
+                    @for (plato of dashboard.menuHoy.almuerzo; track plato.nombre) {
+                      <li [class.font-bold]="plato.es_fondo">{{ plato.nombre }}</li>
+                    }
+                  </ul>
+                </div>
+              </div>
+            }
+
+
+
+          } @else {
+            <div class="empty-state-sm">
+              <i class="fa-solid fa-calendar-xmark text-2xl"></i>
+              <p>No hay menú publicado para hoy.</p>
+            </div>
+          }
+        </div>
+      </div>
+
+    </section>
+
+    <!-- SECCIÓN: ACTIVIDAD RECIENTE -->
+    <section class="activity-section animate-card" style="--delay: 4">
+      <div class="section-card">
+        
+        <div class="table-header">
+          <div class="header-title">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <h3>Actividad Reciente (Últimos movimientos)</h3>
+          </div>
+          <a routerLink="/becario/historial-asistencia" class="link-history">
+            Ver historial completo <i class="fa-solid fa-arrow-right-long"></i>
+          </a>
+        </div>
+
+        <div class="table-responsive">
+          <table class="modern-table">
+            <thead>
+              <tr>
+                <th>FECHA</th>
+                <th>SERVICIO</th>
+                <th>HORA</th>
+                <th class="text-center">ESTADO</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (dashboard.actividadReciente.length > 0) {
+                @for (act of dashboard.actividadReciente; track act.id) {
+                  <tr class="table-row">
+                    <td class="font-medium text-slate-800">
+                      {{ act.fecha | date:'dd/MM/yyyy' }}
+                      <span class="day-name">{{ act.fecha | date:'EEEE' }}</span>
+                    </td>
+                    <td>
+                      <div class="service-pill">
+                        <i class="fa-solid" [ngClass]="{
+                          'fa-mug-hot': act.servicio === 'desayuno',
+                          'fa-utensils': act.servicio === 'almuerzo'
+                        }"></i>
+                        <span class="capitalize">{{ act.servicio }}</span>
+                      </div>
+                    </td>
+                    <td class="font-mono text-xs">
+                      {{ act.hora_registro }}
+                    </td>
+                    <td class="text-center">
+                      <span class="status-badge" [ngClass]="{
+                        'badge-success': act.estado === 'presente',
+                        'badge-danger': act.estado === 'falta_injustificada',
+                        'badge-warning': act.estado === 'falta_justificada'
+                      }">
+                        @switch (act.estado) {
+                          @case ('presente') { <i class="fa-solid fa-check"></i> Presente }
+                          @case ('falta_injustificada') { <i class="fa-solid fa-xmark"></i> Falta }
+                          @case ('falta_justificada') { <i class="fa-solid fa-file-check"></i> Justificada }
+                        }
+                      </span>
+                    </td>
+                  </tr>
+                }
+              } @else {
+                <tr>
+                  <td colspan="4" class="empty-table-cell">
+                    <div class="empty-state">
+                      <i class="fa-solid fa-box-open"></i>
+                      <p>No hay actividad reciente registrada en este periodo.</p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span>Mostrando los últimos {{ dashboard.actividadReciente.length }} registros</span>
+        </div>
+
+      </div>
+    </section>
+
+  }
+</div>

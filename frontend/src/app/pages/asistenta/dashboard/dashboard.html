@@ -1,0 +1,522 @@
+<section class="dashboard-page">
+
+  <!-- ======================================================
+       ENCABEZADO
+  ======================================================= -->
+
+  <header class="page-header">
+
+    <div class="page-heading">
+
+      <h1>
+        Dashboard
+      </h1>
+
+      <p>
+        Consulta el estado de las jornadas de hoy y las tareas que requieren atención.
+      </p>
+    </div>
+
+    <div class="header-status">
+
+      <span class="header-status-dot"></span>
+
+      <div class="header-status-copy">
+
+        <span>
+          {{ ultimaActualizacionEtiqueta }}
+        </span>
+
+        <strong>
+          {{ fechaHoyEtiqueta }}
+        </strong>
+      </div>
+
+      <button
+        type="button"
+        class="refresh-button"
+
+        [disabled]="
+          cargandoInicial ||
+          actualizando
+        "
+
+        (click)="actualizarDashboard()"
+
+        title="Actualizar dashboard"
+        aria-label="Actualizar dashboard"
+      >
+        <i
+          class="fa-solid fa-rotate-right"
+          [class.rotating]="actualizando"
+        ></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================
+       CARGA INICIAL
+  ======================================================= -->
+
+  <section
+    *ngIf="cargandoInicial"
+    class="dashboard-state"
+    aria-live="polite"
+  >
+    <span class="main-spinner"></span>
+
+    <strong>
+      Cargando resumen operativo
+    </strong>
+
+    <p>
+      Recuperando asistencia, justificaciones y casos por revisar.
+    </p>
+  </section>
+
+  <!-- ======================================================
+       ERROR GENERAL
+  ======================================================= -->
+
+  <section
+    *ngIf="
+      !cargandoInicial &&
+      errorCarga
+    "
+    class="dashboard-state error-state"
+    aria-live="assertive"
+  >
+    <span class="state-icon error">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+    </span>
+
+    <strong>
+      No se pudo cargar el dashboard
+    </strong>
+
+    <p>
+      {{ mensajeErrorCarga }}
+    </p>
+
+    <button
+      type="button"
+      class="secondary-button"
+      (click)="reintentarCarga()"
+    >
+      <i class="fa-solid fa-rotate-right"></i>
+
+      Reintentar
+    </button>
+  </section>
+
+  <!-- ======================================================
+       CONTENIDO
+  ======================================================= -->
+
+  <ng-container
+    *ngIf="
+      !cargandoInicial &&
+      !errorCarga
+    "
+  >
+
+    <!-- AVISO PARCIAL -->
+
+    <div
+      *ngIf="datosParciales"
+      class="partial-warning"
+      role="status"
+    >
+      <i class="fa-solid fa-circle-info"></i>
+
+      <span>
+        Algunos datos no pudieron actualizarse. Se conserva la última información disponible.
+      </span>
+
+      <button
+        type="button"
+        (click)="actualizarDashboard()"
+      >
+        Reintentar
+      </button>
+    </div>
+
+    <!-- ====================================================
+         INDICADORES
+    ===================================================== -->
+
+    <section
+      class="stats-grid"
+      aria-label="Resumen del comedor universitario"
+    >
+
+      <article class="stat-card">
+
+        <span class="stat-icon">
+          <i class="fa-solid fa-mug-hot"></i>
+        </span>
+
+        <div class="stat-content">
+
+          <span class="stat-label">
+            Programados en desayuno
+          </span>
+
+          <strong class="stat-value">
+            {{ desayuno.resumen.totalProgramados }}
+          </strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+
+        <span class="stat-icon">
+          <i class="fa-solid fa-utensils"></i>
+        </span>
+
+        <div class="stat-content">
+
+          <span class="stat-label">
+            Programados en almuerzo
+          </span>
+
+          <strong class="stat-value">
+            {{ almuerzo.resumen.totalProgramados }}
+          </strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+
+        <span class="stat-icon">
+          <i class="fa-solid fa-file-circle-exclamation"></i>
+        </span>
+
+        <div class="stat-content">
+
+          <span class="stat-label">
+            Justificaciones pendientes
+          </span>
+
+          <strong class="stat-value">
+            {{ justificacionesPendientes }}
+          </strong>
+        </div>
+      </article>
+
+      <article
+        class="stat-card risk-card"
+        [class.with-risk]="casosPendientes > 0"
+      >
+
+        <span class="stat-icon risk-icon">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </span>
+
+        <div class="stat-content">
+
+          <span class="stat-label">
+            Casos por revisar
+          </span>
+
+          <strong class="stat-value">
+            {{ casosPendientes }}
+          </strong>
+        </div>
+      </article>
+    </section>
+
+    <!-- ====================================================
+         PANELES PRINCIPALES
+    ===================================================== -->
+
+    <section class="dashboard-grid">
+
+      <!-- ASISTENCIA DE HOY -->
+
+      <article class="panel-card attendance-panel">
+
+        <header class="panel-header">
+
+          <div class="panel-title">
+
+            <span class="panel-title-icon">
+              <i class="fa-solid fa-clipboard-check"></i>
+            </span>
+
+            <div>
+              <h2>
+                Asistencia de hoy
+              </h2>
+
+              <p>
+                Avance de registro por servicio.
+              </p>
+            </div>
+          </div>
+
+          <a
+            routerLink="/asistenta/asistencia"
+            class="panel-link"
+          >
+            Abrir asistencia
+
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </header>
+
+        <div class="service-list">
+
+          <article
+            *ngFor="
+              let servicio of [desayuno, almuerzo];
+              trackBy: trackByServicio
+            "
+            class="service-row"
+          >
+
+            <div class="service-head">
+
+              <div class="service-identity">
+
+                <span class="service-icon">
+                  <i [class]="servicio.icono"></i>
+                </span>
+
+                <div>
+                  <strong>
+                    {{ servicio.etiqueta }}
+                  </strong>
+
+                  <span>
+                    {{ servicio.resumen.totalProgramados }} becarios programados
+                  </span>
+                </div>
+              </div>
+
+              <span
+                class="status-badge"
+                [ngClass]="obtenerClaseEstado(servicio)"
+              >
+                {{ obtenerEstadoEtiqueta(servicio) }}
+              </span>
+            </div>
+
+            <div class="service-metrics">
+
+              <div class="metric-item">
+                <span>
+                  Presentes
+                </span>
+
+                <strong>
+                  {{ servicio.resumen.presentes }}
+                </strong>
+              </div>
+
+              <div class="metric-item">
+                <span>
+                  Ausentes
+                </span>
+
+                <strong>
+                  {{ servicio.resumen.ausentes }}
+                </strong>
+              </div>
+
+              <div class="metric-item">
+                <span>
+                  Justificados
+                </span>
+
+                <strong>
+                  {{ servicio.resumen.justificados }}
+                </strong>
+              </div>
+
+              <div class="metric-item pending-metric">
+                <span>
+                  Sin marcar
+                </span>
+
+                <strong>
+                  {{ servicio.resumen.sinMarcar }}
+                </strong>
+              </div>
+            </div>
+
+            <div class="progress-block">
+
+              <div class="progress-copy">
+                <span>
+                  Avance del registro
+                </span>
+
+                <strong>
+                  {{ servicio.resumen.porcentajeRegistro }}%
+                </strong>
+              </div>
+
+              <div class="progress-track">
+                <span
+                  class="progress-value"
+                  [style.width.%]="servicio.resumen.porcentajeRegistro"
+                ></span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </article>
+
+      <!-- PENDIENTES -->
+
+      <aside class="panel-card priorities-panel">
+
+        <header class="panel-header compact-header">
+
+          <div class="panel-title">
+
+            <span class="panel-title-icon">
+              <i class="fa-solid fa-list-check"></i>
+            </span>
+
+            <div>
+              <h2>
+                Pendientes operativos
+              </h2>
+
+              <p>
+                Acciones que requieren seguimiento.
+              </p>
+            </div>
+          </div>
+        </header>
+
+        <div class="priority-list">
+
+          <article class="priority-item">
+
+            <span class="priority-icon">
+              <i class="fa-solid fa-file-circle-exclamation"></i>
+            </span>
+
+            <div class="priority-copy">
+
+              <strong>
+                Justificaciones
+              </strong>
+
+              <span>
+                {{
+                  obtenerTextoPrioridad(
+                    justificacionesPendientes,
+                    'solicitud pendiente',
+                    'solicitudes pendientes'
+                  )
+                }}
+              </span>
+            </div>
+
+            <a
+              routerLink="/asistenta/justificaciones"
+              class="priority-action"
+              aria-label="Revisar justificaciones"
+            >
+              Revisar
+            </a>
+          </article>
+
+          <article
+            class="priority-item"
+            [class.risk-item]="casosPendientes > 0"
+          >
+
+            <span class="priority-icon risk">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </span>
+
+            <div class="priority-copy">
+
+              <strong>
+                Retiros y sanciones
+              </strong>
+
+              <span>
+                {{
+                  obtenerTextoPrioridad(
+                    casosPendientes,
+                    'caso por revisar',
+                    'casos por revisar'
+                  )
+                }}
+              </span>
+
+              <small
+                *ngIf="resumenRetiros.bloqueadosJustificacion > 0"
+              >
+                {{ resumenRetiros.bloqueadosJustificacion }} bloqueado(s) por justificación pendiente
+              </small>
+            </div>
+
+            <a
+              routerLink="/asistenta/retiros-sanciones"
+              class="priority-action"
+              aria-label="Revisar casos de retiro"
+            >
+              Revisar
+            </a>
+          </article>
+
+          <article class="priority-item">
+
+            <span class="priority-icon">
+              <i class="fa-solid fa-clipboard-list"></i>
+            </span>
+
+            <div class="priority-copy">
+
+              <strong>
+                Jornadas de hoy
+              </strong>
+
+              <span>
+                {{
+                  obtenerTextoPrioridad(
+                    jornadasIncompletas,
+                    'jornada incompleta',
+                    'jornadas incompletas'
+                  )
+                }}
+              </span>
+            </div>
+
+            <a
+              routerLink="/asistenta/asistencia"
+              class="priority-action"
+              aria-label="Completar asistencia"
+            >
+              Abrir
+            </a>
+          </article>
+        </div>
+
+        <footer class="priorities-footer">
+
+          <span class="summary-dot"></span>
+
+          <p>
+            <strong>
+              {{ pendientesTotales }}
+            </strong>
+
+            {{
+              pendientesTotales === 1
+                ? 'pendiente operativo en total.'
+                : 'pendientes operativos en total.'
+            }}
+          </p>
+        </footer>
+      </aside>
+    </section>
+  </ng-container>
+</section>

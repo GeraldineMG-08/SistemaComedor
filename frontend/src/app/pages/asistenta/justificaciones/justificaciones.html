@@ -1,0 +1,1486 @@
+<section class="justifications-page">
+
+  <!-- ======================================================
+       ENCABEZADO
+  ======================================================= -->
+
+  <header class="page-header">
+
+    <div class="page-heading">
+
+      <h1>
+        Gestión de justificaciones
+      </h1>
+
+      <p>
+        Revisa y resuelve las solicitudes presentadas por los becarios ante una inasistencia.
+      </p>
+    </div>
+
+    <div class="pending-summary">
+
+      <span class="pending-summary-icon">
+        <i class="fa-regular fa-clock"></i>
+      </span>
+
+      <div>
+        <span>
+          Pendientes por revisar
+        </span>
+
+        <strong>
+          {{ resumen.pendientes }}
+          {{
+            resumen.pendientes === 1
+              ? 'solicitud'
+              : 'solicitudes'
+          }}
+        </strong>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================
+       INDICADORES
+  ======================================================= -->
+
+  <section
+    class="stats-grid"
+    aria-label="Resumen de justificaciones"
+  >
+
+    <article class="stat-card">
+
+      <span class="stat-icon">
+        <i class="fa-solid fa-folder-open"></i>
+      </span>
+
+      <div class="stat-content">
+
+        <span class="stat-label">
+          Total de solicitudes
+        </span>
+
+        <strong class="stat-value">
+          {{ resumen.total }}
+        </strong>
+      </div>
+    </article>
+
+    <article class="stat-card">
+
+      <span class="stat-icon">
+        <i class="fa-regular fa-clock"></i>
+      </span>
+
+      <div class="stat-content">
+
+        <span class="stat-label">
+          Pendientes
+        </span>
+
+        <strong class="stat-value">
+          {{ resumen.pendientes }}
+        </strong>
+      </div>
+    </article>
+
+    <article class="stat-card">
+
+      <span class="stat-icon">
+        <i class="fa-solid fa-file-circle-check"></i>
+      </span>
+
+      <div class="stat-content">
+
+        <span class="stat-label">
+          Aprobadas
+        </span>
+
+        <strong class="stat-value">
+          {{ resumen.aprobadas }}
+        </strong>
+      </div>
+    </article>
+
+    <article class="stat-card">
+
+      <span class="stat-icon">
+        <i class="fa-solid fa-file-circle-xmark"></i>
+      </span>
+
+      <div class="stat-content">
+
+        <span class="stat-label">
+          No procedentes
+        </span>
+
+        <strong class="stat-value">
+          {{ resumen.noProcedentes }}
+        </strong>
+      </div>
+    </article>
+  </section>
+
+  <!-- ======================================================
+       FILTROS
+  ======================================================= -->
+
+  <section class="filters-card">
+
+    <div class="filter-field search-field">
+
+      <label for="buscarJustificacion">
+        Buscar
+      </label>
+
+      <div class="control-wrapper">
+
+        <i class="fa-solid fa-magnifying-glass"></i>
+
+        <input
+          id="buscarJustificacion"
+          type="text"
+
+          [ngModel]="buscar"
+
+          (ngModelChange)="alCambiarBusqueda($event)"
+
+          placeholder="Nombre, código o DNI"
+
+          autocomplete="off"
+
+          [disabled]="cargandoInicial"
+        />
+      </div>
+    </div>
+
+    <div class="filter-field">
+
+      <label for="estadoJustificacion">
+        Estado
+      </label>
+
+      <div class="control-wrapper">
+
+        <i class="fa-solid fa-filter"></i>
+
+        <select
+          id="estadoJustificacion"
+
+          [ngModel]="estadoFiltro"
+
+          (ngModelChange)="cambiarEstadoFiltro($event)"
+
+          [disabled]="
+            cargandoInicial ||
+            cargandoTabla
+          "
+        >
+          <option
+            *ngFor="let estado of catalogos.estados"
+            [ngValue]="estado.valor"
+          >
+            {{ estado.etiqueta }}
+          </option>
+        </select>
+
+        <i class="fa-solid fa-chevron-down select-arrow"></i>
+      </div>
+    </div>
+
+    <div class="filter-field">
+
+      <label for="tipoJustificacion">
+        Tipo
+      </label>
+
+      <div class="control-wrapper">
+
+        <i class="fa-solid fa-layer-group"></i>
+
+        <select
+          id="tipoJustificacion"
+
+          [ngModel]="tipoFiltro"
+
+          (ngModelChange)="cambiarTipoFiltro($event)"
+
+          [disabled]="
+            cargandoInicial ||
+            cargandoTabla
+          "
+        >
+          <option
+            *ngFor="let tipo of catalogos.tipos"
+            [ngValue]="tipo.valor"
+          >
+            {{ tipo.etiqueta }}
+          </option>
+        </select>
+
+        <i class="fa-solid fa-chevron-down select-arrow"></i>
+      </div>
+    </div>
+
+    <div class="filter-field">
+
+      <label for="escuelaJustificacion">
+        Escuela profesional
+      </label>
+
+      <div class="control-wrapper">
+
+        <i class="fa-solid fa-graduation-cap"></i>
+
+        <select
+          id="escuelaJustificacion"
+
+          [ngModel]="escuelaFiltro"
+
+          (ngModelChange)="cambiarEscuelaFiltro($event)"
+
+          [disabled]="
+            cargandoInicial ||
+            cargandoTabla
+          "
+        >
+          <option [ngValue]="'todos'">
+            Todas las escuelas
+          </option>
+
+          <option
+            *ngFor="let escuela of catalogos.escuelas"
+            [ngValue]="escuela.id"
+          >
+            {{ escuela.nombre }}
+          </option>
+        </select>
+
+        <i class="fa-solid fa-chevron-down select-arrow"></i>
+      </div>
+    </div>
+
+    <div class="filter-field">
+
+      <label for="periodoJustificacion">
+        Periodo
+      </label>
+
+      <div class="control-wrapper">
+
+        <i class="fa-regular fa-calendar"></i>
+
+        <select
+          id="periodoJustificacion"
+
+          [ngModel]="periodoFiltro"
+
+          (ngModelChange)="cambiarPeriodoFiltro($event)"
+
+          [disabled]="
+            cargandoInicial ||
+            cargandoTabla
+          "
+        >
+          <option
+            *ngFor="let periodo of catalogos.periodos"
+            [ngValue]="periodo.valor"
+          >
+            {{ periodo.etiqueta }}
+          </option>
+        </select>
+
+        <i class="fa-solid fa-chevron-down select-arrow"></i>
+      </div>
+    </div>
+
+    <div class="clear-filter-wrapper">
+
+      <button
+        type="button"
+        class="clear-filter-button"
+
+        [disabled]="
+          !hayFiltrosActivos ||
+          cargandoInicial ||
+          cargandoTabla
+        "
+
+        (click)="limpiarFiltros()"
+
+        title="Limpiar filtros"
+        aria-label="Limpiar filtros"
+      >
+        <i class="fa-solid fa-rotate-left"></i>
+      </button>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       TABLA
+  ======================================================= -->
+
+  <article class="table-card">
+
+    <header class="table-card-header">
+
+      <div class="table-title">
+
+        <span class="table-title-icon">
+          <i class="fa-solid fa-file-signature"></i>
+        </span>
+
+        <div>
+          <h2>
+            Solicitudes de justificación
+          </h2>
+
+          <p>
+            Revisa los documentos y resuelve cada solicitud registrada.
+          </p>
+        </div>
+      </div>
+
+      <div class="table-header-actions">
+
+        <span
+          *ngIf="sincronizandoSilenciosamente"
+          class="sync-label"
+        >
+          <span class="small-spinner"></span>
+
+          Actualizando
+        </span>
+
+        <button
+          type="button"
+          class="refresh-button"
+
+          [disabled]="
+            cargandoInicial ||
+            cargandoTabla ||
+            sincronizandoSilenciosamente
+          "
+
+          (click)="actualizarListado()"
+
+          title="Actualizar solicitudes"
+          aria-label="Actualizar solicitudes"
+        >
+          <i class="fa-solid fa-rotate"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- CARGA INICIAL -->
+
+    <div
+      *ngIf="cargandoInicial"
+      class="table-state"
+    >
+      <span class="main-spinner"></span>
+
+      <strong>
+        Cargando justificaciones
+      </strong>
+
+      <p>
+        Recuperando las solicitudes presentadas por los becarios.
+      </p>
+    </div>
+
+    <!-- ERROR -->
+
+    <div
+      *ngIf="
+        !cargandoInicial &&
+        errorCarga
+      "
+      class="table-state"
+    >
+      <span class="state-icon error">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </span>
+
+      <strong>
+        No se pudieron cargar las solicitudes
+      </strong>
+
+      <p>
+        {{ mensajeErrorCarga }}
+      </p>
+
+      <button
+        type="button"
+        class="secondary-button"
+
+        (click)="reintentarCarga()"
+      >
+        <i class="fa-solid fa-rotate-right"></i>
+
+        Reintentar
+      </button>
+    </div>
+
+    <!-- CONTENIDO -->
+
+    <ng-container
+      *ngIf="
+        !cargandoInicial &&
+        !errorCarga
+      "
+    >
+
+      <div
+        *ngIf="cargandoTabla"
+        class="table-loading-overlay"
+      >
+        <span class="main-spinner"></span>
+
+        <strong>
+          Actualizando solicitudes...
+        </strong>
+      </div>
+
+      <div
+        *ngIf="justificaciones.length > 0"
+        class="table-scroll"
+      >
+
+        <table class="justifications-table">
+
+          <colgroup>
+            <col class="column-student" />
+            <col class="column-absence" />
+            <col class="column-request" />
+            <col class="column-reason" />
+            <col class="column-status" />
+            <col class="column-action" />
+          </colgroup>
+
+          <thead>
+
+            <tr>
+              <th>
+                Becario
+              </th>
+
+              <th>
+                Inasistencia
+              </th>
+
+              <th>
+                Solicitud
+              </th>
+
+              <th>
+                Motivo
+              </th>
+
+              <th>
+                Estado
+              </th>
+
+              <th class="center-column">
+                Acción
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr
+              *ngFor="
+                let justificacion of justificaciones;
+                trackBy: trackByJustificacion
+              "
+
+              [ngClass]="claseFila(justificacion)"
+            >
+
+              <!-- BECARIO -->
+
+              <td>
+
+                <div class="student-cell">
+
+                  <span class="student-avatar">
+                    {{ justificacion.becario.iniciales }}
+                  </span>
+
+                  <div class="student-copy">
+
+                    <strong
+                      [title]="justificacion.becario.nombreCompleto"
+                    >
+                      {{ justificacion.becario.nombreCompleto }}
+                    </strong>
+
+                    <span
+                      [title]="justificacion.becario.escuela.nombre"
+                    >
+                      {{ justificacion.becario.codigoUniversitario }}
+                      ·
+                      {{ justificacion.becario.escuela.nombre }}
+                    </span>
+                  </div>
+                </div>
+              </td>
+
+              <!-- INASISTENCIA -->
+
+              <td>
+
+                <div class="absence-cell">
+
+                  <strong>
+                    {{ formatearFecha(justificacion.inasistencia.fecha) }}
+                  </strong>
+
+                  <span
+                    class="service-badge"
+                    [class.breakfast]="
+                      justificacion.inasistencia.servicio === 'desayuno'
+                    "
+                  >
+                    <i class="fa-solid fa-utensils"></i>
+
+                    {{
+                      servicioEtiqueta(
+                        justificacion.inasistencia.servicio
+                      )
+                    }}
+                  </span>
+                </div>
+              </td>
+
+              <!-- SOLICITUD -->
+
+              <td>
+
+                <div class="request-cell">
+
+                  <strong>
+                    {{ justificacion.solicitud.tipoEtiqueta }}
+                  </strong>
+
+                  <span>
+                    {{
+                      formatearFechaHora(
+                        justificacion.solicitud.fechaSubida
+                      )
+                    }}
+                  </span>
+                </div>
+              </td>
+
+              <!-- MOTIVO -->
+
+              <td>
+
+                <p
+                  class="reason-text"
+                  [title]="justificacion.solicitud.motivo"
+                >
+                  {{ justificacion.solicitud.motivo }}
+                </p>
+              </td>
+
+              <!-- ESTADO -->
+
+              <td>
+
+                <span
+                  class="status-badge"
+                  [ngClass]="
+                    claseEstado(
+                      justificacion.solicitud.estado
+                    )
+                  "
+                >
+                  <span class="status-dot"></span>
+
+                  {{ justificacion.solicitud.estadoEtiqueta }}
+                </span>
+              </td>
+
+              <!-- ACCIÓN -->
+
+              <td class="center-column">
+
+                <button
+                  type="button"
+                  class="review-button"
+
+                  (click)="abrirDetalle(justificacion)"
+                >
+                  <i
+                    [class]="
+                      justificacion.solicitud.estado === 'pendiente'
+                        ? 'fa-solid fa-file-pen'
+                        : 'fa-regular fa-eye'
+                    "
+                  ></i>
+
+                  {{
+                    justificacion.solicitud.estado === 'pendiente'
+                      ? 'Revisar'
+                      : 'Ver'
+                  }}
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SIN RESULTADOS -->
+
+      <div
+        *ngIf="justificaciones.length === 0"
+        class="table-state"
+      >
+
+        <span class="state-icon">
+          <i
+            [class]="
+              hayFiltrosActivos
+                ? 'fa-solid fa-magnifying-glass'
+                : 'fa-solid fa-file-circle-question'
+            "
+          ></i>
+        </span>
+
+        <strong>
+          {{
+            hayFiltrosActivos
+              ? 'No se encontraron coincidencias'
+              : 'No existen solicitudes registradas'
+          }}
+        </strong>
+
+        <p>
+          {{
+            hayFiltrosActivos
+              ? 'Prueba con otro nombre, estado, tipo, escuela o periodo.'
+              : 'Las justificaciones presentadas por los becarios aparecerán en esta sección.'
+          }}
+        </p>
+
+        <button
+          *ngIf="hayFiltrosActivos"
+          type="button"
+          class="secondary-button"
+
+          (click)="limpiarFiltros()"
+        >
+          <i class="fa-solid fa-rotate-left"></i>
+
+          Limpiar filtros
+        </button>
+      </div>
+
+      <!-- PIE -->
+
+      <footer class="table-footer">
+
+        <div class="results-information">
+
+          <span>
+            Mostrando
+
+            <strong>
+              {{ paginacion.desde }}–{{ paginacion.hasta }}
+            </strong>
+
+            de
+
+            <strong>
+              {{ paginacion.totalRegistros }}
+            </strong>
+          </span>
+        </div>
+
+        <nav
+          class="pagination"
+          aria-label="Paginación de justificaciones"
+        >
+
+          <button
+            type="button"
+            class="pagination-button arrow"
+
+            [disabled]="!paginacion.tieneAnterior"
+
+            (click)="paginaAnterior()"
+
+            aria-label="Página anterior"
+          >
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+
+          <ng-container
+            *ngFor="let item of itemsPaginacion"
+          >
+
+            <button
+              *ngIf="item.tipo === 'pagina'"
+              type="button"
+              class="pagination-button"
+
+              [class.active]="
+                item.valor === pagina
+              "
+
+              (click)="irPagina(item.valor)"
+            >
+              {{ item.valor }}
+            </button>
+
+            <span
+              *ngIf="item.tipo === 'separador'"
+              class="pagination-separator"
+            >
+              …
+            </span>
+          </ng-container>
+
+          <button
+            type="button"
+            class="pagination-button arrow"
+
+            [disabled]="!paginacion.tieneSiguiente"
+
+            (click)="paginaSiguiente()"
+
+            aria-label="Página siguiente"
+          >
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </nav>
+
+        <label class="rows-control">
+
+          <span>
+            Filas:
+          </span>
+
+          <select
+            [ngModel]="limite"
+
+            (ngModelChange)="cambiarLimite($event)"
+          >
+            <option
+              *ngFor="let opcion of catalogos.limites"
+              [ngValue]="opcion"
+            >
+              {{ opcion }}
+            </option>
+          </select>
+        </label>
+      </footer>
+    </ng-container>
+  </article>
+
+  <!-- ======================================================
+       MODAL DE REVISIÓN
+  ======================================================= -->
+
+  <div
+    *ngIf="modalAbierto"
+    class="modal-backdrop"
+
+    (click)="cerrarModal()"
+  >
+
+    <section
+      class="review-modal"
+
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloRevision"
+
+      (click)="$event.stopPropagation()"
+    >
+
+      <!-- CABECERA DEL MODAL -->
+
+      <header class="modal-header">
+
+        <div class="modal-heading">
+
+          <span class="modal-heading-icon">
+            <i class="fa-solid fa-file-signature"></i>
+          </span>
+
+          <div>
+
+            <h2 id="tituloRevision">
+              {{
+                solicitudPendiente
+                  ? 'Revisar justificación'
+                  : 'Detalle de la justificación'
+              }}
+            </h2>
+
+            <p *ngIf="detalle">
+              Solicitud N.° {{ detalle.idJustificacion }}
+              ·
+              {{ detalle.becario.nombreCompleto }}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="modal-close"
+
+          [disabled]="procesandoDecision"
+
+          (click)="cerrarModal()"
+
+          aria-label="Cerrar"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </header>
+
+      <!-- CARGA DEL DETALLE -->
+
+      <div
+        *ngIf="cargandoDetalle"
+        class="modal-loading"
+      >
+        <span class="main-spinner"></span>
+
+        <strong>
+          Cargando información de la solicitud...
+        </strong>
+      </div>
+
+      <!-- CONTENIDO DEL MODAL -->
+
+      <div
+        *ngIf="
+          !cargandoDetalle &&
+          detalle
+        "
+        class="modal-content"
+      >
+
+        <!-- PANEL DE DOCUMENTOS -->
+
+        <section class="document-panel">
+
+          <div class="document-tabs">
+
+            <button
+              type="button"
+              class="document-tab"
+
+              [class.active]="
+                documentoActivoTipo === 'fut'
+              "
+
+              (click)="seleccionarDocumento('fut')"
+            >
+              <i class="fa-regular fa-file-pdf"></i>
+
+              FUT
+
+              <span
+                *ngIf="detalle.documentos.fut.disponible"
+                class="document-tab-check"
+              >
+                <i class="fa-solid fa-check"></i>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="document-tab"
+
+              [class.active]="
+                documentoActivoTipo === 'sustento'
+              "
+
+              (click)="seleccionarDocumento('sustento')"
+            >
+              <i class="fa-regular fa-file-pdf"></i>
+
+              Sustento
+
+              <span
+                *ngIf="detalle.documentos.sustento.disponible"
+                class="document-tab-check"
+              >
+                <i class="fa-solid fa-check"></i>
+              </span>
+            </button>
+          </div>
+
+          <div class="document-toolbar">
+
+            <div class="document-name">
+
+              <span class="document-file-icon">
+                <i class="fa-regular fa-file-pdf"></i>
+              </span>
+
+              <div>
+
+                <strong>
+                  {{
+                    documentoActivo?.nombreOriginal ||
+                    (
+                      documentoActivoTipo === 'sustento'
+                        ? 'Documento de sustento'
+                        : 'Formulario Único de Trámite'
+                    )
+                  }}
+                </strong>
+
+                <span>
+                  {{
+                    documentoActivo?.disponible
+                      ? formatearTamano(documentoActivo?.tamanoBytes || null)
+                      : 'Documento no disponible'
+                  }}
+                </span>
+              </div>
+            </div>
+
+            <div
+              *ngIf="documentoActivo?.disponible"
+              class="document-actions"
+            >
+
+              <button
+                type="button"
+
+                (click)="
+                  descargarDocumento(
+                    documentoActivo!
+                  )
+                "
+
+                title="Descargar documento"
+              >
+                <i class="fa-solid fa-download"></i>
+              </button>
+
+              <button
+                type="button"
+
+                (click)="
+                  abrirDocumentoNuevaPestana(
+                    documentoActivo!
+                  )
+                "
+
+                title="Abrir en una pestaña nueva"
+              >
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="document-viewer">
+
+            <div
+              *ngIf="documentoCargando"
+              class="viewer-state"
+            >
+              <span class="main-spinner"></span>
+
+              <strong>
+                Cargando documento PDF
+              </strong>
+
+              <p>
+                Espere un momento mientras se recupera el archivo.
+              </p>
+            </div>
+
+            <div
+              *ngIf="
+                !documentoCargando &&
+                documentoError
+              "
+              class="viewer-state"
+            >
+              <span class="viewer-state-icon">
+                <i class="fa-regular fa-file-circle-xmark"></i>
+              </span>
+
+              <strong>
+                Documento no disponible
+              </strong>
+
+              <p>
+                {{ documentoError }}
+              </p>
+            </div>
+
+            <iframe
+              *ngIf="
+                !documentoCargando &&
+                !documentoError &&
+                documentoUrlSeguro
+              "
+
+              class="pdf-frame"
+
+              [src]="documentoUrlSeguro"
+
+              title="Visor de documento PDF"
+            ></iframe>
+          </div>
+        </section>
+
+        <!-- PANEL DE INFORMACIÓN -->
+
+        <aside class="information-panel">
+
+          <div class="information-scroll">
+
+            <!-- BECARIO -->
+
+            <section class="detail-section">
+
+              <div class="section-heading">
+
+                <span class="section-icon">
+                  <i class="fa-solid fa-user-graduate"></i>
+                </span>
+
+                <div>
+                  <h3>
+                    Información del becario
+                  </h3>
+
+                  <p>
+                    Datos vinculados a la solicitud.
+                  </p>
+                </div>
+              </div>
+
+              <div class="student-detail-card">
+
+                <span class="detail-avatar">
+                  {{ detalle.becario.iniciales }}
+                </span>
+
+                <div>
+
+                  <strong>
+                    {{ detalle.becario.nombreCompleto }}
+                  </strong>
+
+                  <span>
+                    {{ detalle.becario.codigoUniversitario }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="detail-grid">
+
+                <div>
+                  <span>
+                    DNI
+                  </span>
+
+                  <strong>
+                    {{ detalle.becario.dni }}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>
+                    Ciclo
+                  </span>
+
+                  <strong>
+                    {{
+                      obtenerCicloRomano(
+                        detalle.becario.cicloActual
+                      )
+                    }}
+                  </strong>
+                </div>
+
+                <div class="detail-grid-wide">
+                  <span>
+                    Escuela profesional
+                  </span>
+
+                  <strong>
+                    {{ detalle.becario.escuela.nombre }}
+                  </strong>
+                </div>
+              </div>
+            </section>
+
+            <!-- INASISTENCIA -->
+
+            <section class="detail-section">
+
+              <div class="section-heading">
+
+                <span class="section-icon">
+                  <i class="fa-solid fa-calendar-xmark"></i>
+                </span>
+
+                <div>
+                  <h3>
+                    Inasistencia relacionada
+                  </h3>
+
+                  <p>
+                    Registro de asistencia que será evaluado.
+                  </p>
+                </div>
+              </div>
+
+              <div class="detail-grid">
+
+                <div>
+                  <span>
+                    Fecha
+                  </span>
+
+                  <strong>
+                    {{
+                      formatearFecha(
+                        detalle.inasistencia.fecha
+                      )
+                    }}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>
+                    Servicio
+                  </span>
+
+                  <strong>
+                    {{
+                      servicioEtiqueta(
+                        detalle.inasistencia.servicio
+                      )
+                    }}
+                  </strong>
+                </div>
+
+                <div class="detail-grid-wide">
+                  <span>
+                    Estado de asistencia
+                  </span>
+
+                  <strong>
+                    {{
+                      estadoAsistenciaEtiqueta(
+                        detalle.inasistencia.estado
+                      )
+                    }}
+                  </strong>
+                </div>
+              </div>
+            </section>
+
+            <!-- SOLICITUD -->
+
+            <section class="detail-section">
+
+              <div class="section-heading">
+
+                <span class="section-icon">
+                  <i class="fa-solid fa-file-lines"></i>
+                </span>
+
+                <div>
+                  <h3>
+                    Solicitud presentada
+                  </h3>
+
+                  <p>
+                    Motivo y condiciones de presentación.
+                  </p>
+                </div>
+              </div>
+
+              <div class="detail-grid">
+
+                <div>
+                  <span>
+                    Tipo
+                  </span>
+
+                  <strong>
+                    {{ detalle.solicitud.tipoEtiqueta }}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>
+                    Fecha de presentación
+                  </span>
+
+                  <strong>
+                    {{
+                      formatearFechaHora(
+                        detalle.solicitud.fechaSubida
+                      )
+                    }}
+                  </strong>
+                </div>
+              </div>
+
+              <div class="deadline-detail">
+
+                <span
+                  class="deadline-badge"
+                  [class.on-time]="
+                    detalle.solicitud.plazoCumplido
+                  "
+                  [class.late]="
+                    !detalle.solicitud.plazoCumplido
+                  "
+                >
+                  <i
+                    [class]="
+                      detalle.solicitud.plazoCumplido
+                        ? 'fa-regular fa-clock'
+                        : 'fa-solid fa-triangle-exclamation'
+                    "
+                  ></i>
+
+                  {{ detalle.solicitud.plazoEtiqueta }}
+                </span>
+              </div>
+
+              <div class="reason-detail">
+
+                <span>
+                  Motivo declarado
+                </span>
+
+                <p>
+                  {{ detalle.solicitud.motivo }}
+                </p>
+              </div>
+            </section>
+
+            <!-- REVISIÓN PENDIENTE -->
+
+            <section
+              *ngIf="solicitudPendiente"
+              class="detail-section review-section"
+            >
+
+              <div class="section-heading">
+
+                <span class="section-icon">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </span>
+
+                <div>
+                  <h3>
+                    Decisión de revisión
+                  </h3>
+
+                  <p>
+                    Registra una observación antes de resolver.
+                  </p>
+                </div>
+              </div>
+
+              <label for="observacionRevision">
+                Observación de revisión
+              </label>
+
+              <textarea
+                id="observacionRevision"
+
+                [(ngModel)]="observacionRevision"
+
+                [maxlength]="maximoObservacionRevision"
+
+                [disabled]="procesandoDecision"
+
+                placeholder="Describe brevemente el fundamento de la decisión. Es obligatorio para rechazar."
+              ></textarea>
+
+              <div class="textarea-footer">
+
+                <span>
+                  Obligatoria para rechazar
+                </span>
+
+                <strong>
+                  {{ caracteresObservacion }}/{{ maximoObservacionRevision }}
+                </strong>
+              </div>
+
+              <div
+                *ngIf="detalle.permisos.requiereFutParaAprobar"
+                class="document-warning"
+              >
+                <i class="fa-solid fa-triangle-exclamation"></i>
+
+                <span>
+                  No se puede aprobar esta solicitud porque el FUT no está disponible en PostgreSQL.
+                </span>
+              </div>
+            </section>
+
+            <!-- RESULTADO YA REGISTRADO -->
+
+            <section
+              *ngIf="!solicitudPendiente"
+              class="detail-section resolution-section"
+            >
+
+              <div class="section-heading">
+
+                <span class="section-icon">
+                  <i class="fa-solid fa-clipboard-check"></i>
+                </span>
+
+                <div>
+                  <h3>
+                    Resultado de la revisión
+                  </h3>
+
+                  <p>
+                    Esta solicitud se encuentra en modo de consulta.
+                  </p>
+                </div>
+              </div>
+
+              <div class="resolution-header">
+
+                <span
+                  class="status-badge large"
+                  [ngClass]="
+                    claseEstado(
+                      detalle.solicitud.estado
+                    )
+                  "
+                >
+                  <span class="status-dot"></span>
+
+                  {{ detalle.solicitud.estadoEtiqueta }}
+                </span>
+              </div>
+
+              <div class="detail-grid">
+
+                <div>
+                  <span>
+                    Revisado por
+                  </span>
+
+                  <strong>
+                    {{
+                      detalle.revision.nombreRevisor ||
+                      detalle.revision.codigoRevisor ||
+                      'Usuario no disponible'
+                    }}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>
+                    Fecha de revisión
+                  </span>
+
+                  <strong>
+                    {{
+                      formatearFechaHora(
+                        detalle.revision.fechaRevision
+                      )
+                    }}
+                  </strong>
+                </div>
+              </div>
+
+              <div class="reason-detail">
+
+                <span>
+                  Observación registrada
+                </span>
+
+                <p>
+                  {{
+                    detalle.revision.observaciones ||
+                    'No se registraron observaciones adicionales.'
+                  }}
+                </p>
+              </div>
+            </section>
+          </div>
+        </aside>
+      </div>
+
+      <!-- ACCIONES DEL MODAL -->
+
+      <footer
+        *ngIf="
+          !cargandoDetalle &&
+          detalle
+        "
+        class="modal-actions"
+      >
+
+        <button
+          type="button"
+          class="modal-cancel-button"
+
+          [disabled]="procesandoDecision"
+
+          (click)="cerrarModal()"
+        >
+          {{
+            solicitudPendiente
+              ? 'Cancelar'
+              : 'Cerrar'
+          }}
+        </button>
+
+        <div
+          *ngIf="solicitudPendiente"
+          class="decision-actions"
+        >
+
+          <button
+            type="button"
+            class="reject-button"
+
+            [disabled]="!puedeRechazar"
+
+            (click)="rechazarSolicitud()"
+          >
+            <i class="fa-solid fa-xmark"></i>
+
+            Rechazar solicitud
+          </button>
+
+          <button
+            type="button"
+            class="approve-button"
+
+            [disabled]="!puedeAprobar"
+
+            (click)="aprobarSolicitud()"
+          >
+            <i class="fa-solid fa-check"></i>
+
+            Aprobar solicitud
+          </button>
+        </div>
+      </footer>
+    </section>
+  </div>
+</section>

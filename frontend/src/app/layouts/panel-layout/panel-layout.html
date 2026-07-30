@@ -1,0 +1,84 @@
+<div class="panel-layout">
+  <aside
+    class="sidebar"
+    [class.sidebar-abierto]="sidebarAbierto"
+    [class.sidebar-colapsado]="!menuExpandido">
+
+    <div class="sidebar-header">
+      <div class="sidebar-logo" aria-hidden="true">
+        <i class="bi bi-mortarboard-fill"></i>
+      </div>
+
+      <div class="sidebar-brand">
+        <h1>Comedor</h1>
+        <p>UNAM - ILO</p>
+      </div>
+    </div>
+
+    <nav class="sidebar-menu" aria-label="Menú principal">
+      <ng-container *ngFor="let seccion of menuActual">
+        <p *ngIf="seccion.titulo" class="menu-titulo">{{ seccion.titulo }}</p>
+
+        <a
+          *ngFor="let opcion of seccion.opciones"
+          class="menu-opcion"
+          [routerLink]="opcion.ruta"
+          routerLinkActive="menu-opcion-activa"
+          [routerLinkActiveOptions]="{ exact: opcion.exacta === true }"
+          [attr.title]="!menuExpandido ? opcion.texto : null"
+          (click)="cerrarSidebar()">
+          <i [ngClass]="opcion.icono"></i>
+          <span>{{ opcion.texto }}</span>
+          <i class="bi bi-chevron-right menu-flecha"></i>
+        </a>
+      </ng-container>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button
+        type="button"
+        class="boton-salir"
+        [attr.title]="!menuExpandido ? 'Salir del sistema' : null"
+        (click)="cerrarSesion()">
+        <i class="bi bi-box-arrow-right"></i>
+        <span>Salir del sistema</span>
+      </button>
+    </div>
+  </aside>
+
+  <button
+    type="button"
+    class="sidebar-overlay"
+    [class.sidebar-overlay-visible]="sidebarAbierto"
+    aria-label="Cerrar menú lateral"
+    (click)="cerrarSidebar()">
+  </button>
+
+  <div class="contenido-principal" [class.contenido-expandido]="sidebarColapsado">
+    <header class="navbar">
+      <div class="navbar-izquierda">
+        <button
+          type="button"
+          class="boton-menu-movil"
+          [attr.aria-label]="etiquetaCompletaBotonMenu"
+          [attr.title]="etiquetaBotonMenu"
+          (click)="alternarSidebar()">
+          <i class="bi bi-list"></i>
+        </button>
+        <h2>{{ tituloPagina }}</h2>
+      </div>
+
+      <div class="perfil-usuario">
+        <div class="perfil-informacion">
+          <p>{{ usuario?.nombre || 'Usuario' }}</p>
+          <span>{{ nombreRol }}</span>
+        </div>
+        <div class="perfil-avatar">{{ inicialesUsuario }}</div>
+      </div>
+    </header>
+
+    <main class="contenido-pagina">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

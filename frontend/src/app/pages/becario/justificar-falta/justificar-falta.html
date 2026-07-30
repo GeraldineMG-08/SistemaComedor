@@ -1,0 +1,349 @@
+<div class="justificaciones-container animate-fade-in">
+
+  <!-- ALERTAS DE ACCIÓN -->
+  @if (mensajeAccion()) {
+    <div class="alert-box" [ngClass]="mensajeAccion()!.tipo">
+      <div class="alert-content">
+        <i class="fa-solid" [ngClass]="mensajeAccion()!.tipo === 'success' ? 'fa-circle-check' : 'fa-circle-xmark'"></i>
+        <div>
+          <h4>{{ mensajeAccion()!.tipo === 'success' ? '¡Operación Exitosa!' : 'Atención' }}</h4>
+          <p>{{ mensajeAccion()!.texto }}</p>
+        </div>
+      </div>
+      <button class="btn-close-alert" (click)="mensajeAccion.set(null)">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  }
+
+  <!-- ENCABEZADO -->
+  <header class="header-section">
+    <div class="header-title">
+      <h2>Gestión de Justificaciones</h2>
+      <p>Sube y monitorea el estado de tus documentos sustentatorios.</p>
+    </div>
+    <button class="btn-primary" (click)="abrirModalRegistro()">
+      <i class="fa-solid fa-plus"></i>
+      <span>Nueva Justificación</span>
+    </button>
+  </header>
+
+  <!-- TARJETAS DE RESUMEN (DASHBOARD) -->
+  <section class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-info">
+        <span class="metric-label">TOTAL SOLICITUDES</span>
+        <span class="metric-value">{{ dashboardData()?.tarjetas?.total || 0 }}</span>
+      </div>
+      <div class="metric-icon gray">
+        <i class="fa-solid fa-folder-open"></i>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-info">
+        <span class="metric-label blue">EN REVISIÓN</span>
+        <span class="metric-value blue">{{ dashboardData()?.tarjetas?.pendientes || 0 }}</span>
+      </div>
+      <div class="metric-icon blue">
+        <i class="fa-solid fa-clock"></i>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-info">
+        <span class="metric-label green">APROBADAS</span>
+        <span class="metric-value green">{{ dashboardData()?.tarjetas?.aprobadas || 0 }}</span>
+      </div>
+      <div class="metric-icon green">
+        <i class="fa-solid fa-check"></i>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-info">
+        <span class="metric-label red">OBSERVADAS</span>
+        <span class="metric-value red">{{ dashboardData()?.tarjetas?.observadas || 0 }}</span>
+      </div>
+      <div class="metric-icon red">
+        <i class="fa-solid fa-circle-exclamation"></i>
+      </div>
+    </div>
+  </section>
+
+  <!-- TABLA Y FILTROS -->
+  <section class="table-card">
+    
+    <!-- Filtros -->
+    <div class="table-filter-bar">
+      <div class="select-wrapper">
+        <i class="fa-solid fa-filter icon-filter"></i>
+        <select [ngModel]="filtroEstado()" (ngModelChange)="filtrarPorEstado($event)">
+          <option value="todos">Todos los estados</option>
+          <option value="pendiente">Pendientes</option>
+          <option value="aprobada">Aprobadas</option>
+          <option value="rechazada">Rechazadas / Vencidas</option>
+        </select>
+        <i class="fa-solid fa-chevron-down icon-chevron"></i>
+      </div>
+
+      @if (filtroEstado() !== 'todos') {
+        <button class="btn-clear-filter" (click)="filtrarPorEstado('todos')">
+          <i class="fa-solid fa-xmark"></i> Limpiar filtro
+        </button>
+      }
+    </div>
+
+    <!-- Contenido Tabla -->
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>FALTA A JUSTIFICAR</th>
+            <th>TIPO / MOTIVO</th>
+            <th>DOCUMENTOS</th>
+            <th class="text-center">ESTADO</th>
+            <th class="text-right">ACCIONES</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr>
+              <td colspan="5" class="state-container">
+                <i class="fa-solid fa-spinner fa-spin spinner-icon"></i>
+                <p>Cargando solicitudes...</p>
+              </td>
+            </tr>
+          } @else {
+            @for (item of historial(); track item.id) {
+              <tr class="table-row-hover">
+                <td>
+                  <div class="font-bold text-dark">{{ item.fecha_falta | date:'dd/MM/yyyy' }}</div>
+                  <div class="subtext capitalize">
+                    <i class="fa-solid fa-utensils"></i> {{ item.servicio }}
+                  </div>
+                </td>
+                <td>
+                  <span class="type-pill">{{ getTipoTexto(item.tipo) }}</span>
+                  <p class="truncate-text" [title]="item.motivo">{{ item.motivo }}</p>
+                </td>
+                <td>
+                  <div class="docs-group">
+                    @if (item.id_archivo_fut || item.ruta_fut) {
+                      <button type="button" (click)="abrirDocumento(item.id_archivo_fut, item.ruta_fut)" class="doc-link blue">
+                        <i class="fa-regular fa-file-pdf"></i> FUT
+                      </button>
+                    }
+                    @if (item.id_archivo_sustento || item.ruta_sustento) {
+                      <button type="button" (click)="abrirDocumento(item.id_archivo_sustento, item.ruta_sustento)" class="doc-link indigo">
+                        <i class="fa-solid fa-paperclip"></i> Sustento
+                      </button>
+                    }
+                  </div>
+                  <span class="subtext">Subido: {{ item.fecha_subida | date:'dd/MM HH:mm' }}</span>
+                </td>
+                <td class="text-center">
+                  <span class="status-badge" [ngClass]="getBadgeClass(item.estado)">
+                    @switch (item.estado) {
+                      @case ('pendiente') { <i class="fa-regular fa-clock"></i> En Revisión }
+                      @case ('aprobada') { <i class="fa-solid fa-check"></i> Aprobada }
+                      @case ('rechazada') { <i class="fa-solid fa-xmark"></i> Rechazada }
+                      @case ('vencida') { <i class="fa-solid fa-calendar-xmark"></i> Vencida }
+                    }
+                  </span>
+                </td>
+                <td class="text-right">
+                  <button class="btn-action" (click)="abrirModalDetalle(item)" title="Ver Detalle">
+                    <i class="fa-solid fa-eye"></i>
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="state-container">
+                  <div class="empty-icon-wrapper">
+                    <i class="fa-regular fa-folder-open"></i>
+                  </div>
+                  <p class="empty-text">No se encontraron justificaciones.</p>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<!-- ======================================================= -->
+<!-- MODAL REGISTRO (NUEVA JUSTIFICACIÓN) -->
+<!-- ======================================================= -->
+@if (showModalRegistro()) {
+  <div class="modal-backdrop animate-fade-in">
+    <div class="modal-card animate-scale-up">
+      
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-file-pen"></i> Registrar Justificación</h3>
+        <button class="btn-close-modal" (click)="cerrarModalRegistro()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form [formGroup]="formJustificacion" (ngSubmit)="guardarJustificacion()" class="modal-body">
+        <div class="form-grid">
+          
+          <!-- Seleccionar Falta -->
+          <div class="form-group full-width">
+            <label>Selecciona la falta a justificar <span class="required">*</span></label>
+            @if (faltasPendientes().length > 0) {
+              <select formControlName="id_registro_asistencia" class="form-control">
+                <option value="">-- Seleccione una falta pendiente --</option>
+                @for (f of faltasPendientes(); track f.id) {
+                  <option [value]="f.id">
+                    {{ f.fecha | date:'dd/MM/yyyy' }} - {{ f.servicio | titlecase }} (Límite: {{ f.horas_restantes }}h)
+                  </option>
+                }
+              </select>
+            } @else {
+              <div class="info-banner success">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>¡Excelente! No tienes faltas injustificadas pendientes por registrar.</span>
+              </div>
+            }
+          </div>
+
+          <!-- Tipo -->
+          <div class="form-group">
+            <label>Tipo de Justificación <span class="required">*</span></label>
+            <select formControlName="tipo" class="form-control">
+              <option value="medico">Salud / Médico</option>
+              <option value="academico">Motivo Académico</option>
+              <option value="familiar">Calamidad Familiar</option>
+              <option value="representacion_institucional">Representación Institucional</option>
+              <option value="caso_fortuito">Caso Fortuito / Fuerza Mayor</option>
+              <option value="otro">Otro</option>
+            </select>
+          </div>
+
+          <!-- Upload FUT -->
+          <div class="form-group">
+            <label>FUT Firmado (PDF) <span class="required">*</span></label>
+            <label class="dropzone-box">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <span class="file-name">{{ nombreFut() || 'Seleccionar archivo PDF' }}</span>
+              <input type="file" accept=".pdf,application/pdf" (change)="onFileSelected($event, 'fut')" hidden />
+              <span class="file-hint">Solo PDF. Máximo 3 MB.</span>
+            </label>
+          </div>
+
+          <!-- Motivo -->
+          <div class="form-group full-width">
+            <label>Detalle del Motivo <span class="required">*</span></label>
+            <textarea formControlName="motivo" rows="3" class="form-control" placeholder="Explica brevemente la razón de tu inasistencia..."></textarea>
+          </div>
+
+          <!-- Upload Sustento -->
+          <div class="form-group full-width">
+            <label>Documento de Sustento (Certificado, Receta, etc.)</label>
+            <label class="dropzone-box large">
+              <i class="fa-solid fa-paperclip"></i>
+              <span class="file-name">{{ nombreSustento() || 'Clic para subir PDF' }}</span>
+              <span class="file-hint">Solo PDF. Máximo 3 MB.</span>
+              <input type="file" accept=".pdf,application/pdf" (change)="onFileSelected($event, 'sustento')" hidden />
+            </label>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="cerrarModalRegistro()">Cancelar</button>
+          <button type="submit" class="btn-primary" [disabled]="isSaving() || faltasPendientes().length === 0">
+            @if (isSaving()) {
+              <i class="fa-solid fa-spinner fa-spin"></i> Guardando...
+            } @else {
+              <i class="fa-solid fa-paper-plane"></i> Enviar Solicitud
+            }
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+}
+
+<!-- ======================================================= -->
+<!-- MODAL DETALLE (VER SEGUIMIENTO) -->
+<!-- ======================================================= -->
+@if (showModalDetalle() && detalleSeleccionado()) {
+  <!-- Permite cerrar al hacer clic en el fondo -->
+  <div class="modal-backdrop animate-fade-in" (click)="cerrarModalDetalle()">
+    
+    <!-- $event.stopPropagation() evita que se cierre al hacer clic dentro de la tarjeta -->
+    <div class="modal-card small animate-scale-up" (click)="$event.stopPropagation()">
+      
+      <!-- Botón de cierre corregido -->
+      <button type="button" class="btn-close-modal floating" (click)="cerrarModalDetalle()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="modal-body text-center p-large">
+        
+        <!-- Icono según estado -->
+        <div class="status-icon-wrapper" [ngClass]="detalleSeleccionado()!.estado">
+          @switch (detalleSeleccionado()!.estado) {
+            @case ('pendiente') { <i class="fa-solid fa-hourglass-half"></i> }
+            @case ('aprobada') { <i class="fa-solid fa-check"></i> }
+            @case ('rechazada') { <i class="fa-solid fa-xmark"></i> }
+            @case ('vencida') { <i class="fa-solid fa-calendar-xmark"></i> }
+          }
+        </div>
+
+        <h3 class="status-title" [ngClass]="detalleSeleccionado()!.estado">
+          @switch (detalleSeleccionado()!.estado) {
+            @case ('pendiente') { Solicitud en Revisión }
+            @case ('aprobada') { Justificación Aprobada }
+            @case ('rechazada') { Solicitud Rechazada }
+            @case ('vencida') { Plazo Vencido }
+          }
+        </h3>
+
+        <p class="status-subtitle">
+          @if (detalleSeleccionado()!.fecha_revision) {
+            Revisado el: {{ detalleSeleccionado()!.fecha_revision | date:'dd/MM/yyyy HH:mm' }}
+          } @else {
+            Esperando evaluación médica/social...
+          }
+        </p>
+
+        <div class="detail-box">
+          <span class="detail-label">MOTIVO DEL ESTUDIANTE</span>
+          <p class="detail-text">{{ detalleSeleccionado()!.motivo }}</p>
+        </div>
+
+        @if (detalleSeleccionado()!.observaciones_revision) {
+          <div class="detail-box error">
+            <span class="detail-label error">OBSERVACIÓN DE REVISIÓN</span>
+            <p class="detail-text error">{{ detalleSeleccionado()!.observaciones_revision }}</p>
+          </div>
+        }
+
+        <div class="docs-download-grid">
+          @if (detalleSeleccionado()!.id_archivo_fut || detalleSeleccionado()!.ruta_fut) {
+            <button type="button" (click)="descargarDocumento(detalleSeleccionado()!.id_archivo_fut, detalleSeleccionado()!.ruta_fut, detalleSeleccionado()!.nombre_archivo_fut || 'fut.pdf')" class="download-card">
+              <i class="fa-regular fa-file-pdf"></i>
+              <span>Ver FUT</span>
+            </button>
+          }
+          @if (detalleSeleccionado()!.id_archivo_sustento || detalleSeleccionado()!.ruta_sustento) {
+            <button type="button" (click)="descargarDocumento(detalleSeleccionado()!.id_archivo_sustento, detalleSeleccionado()!.ruta_sustento, detalleSeleccionado()!.nombre_archivo_sustento || 'sustento.pdf')" class="download-card indigo">
+              <i class="fa-solid fa-paperclip"></i>
+              <span>Ver Sustento</span>
+            </button>
+          }
+        </div>
+
+      </div>
+    </div>
+  </div>
+}
